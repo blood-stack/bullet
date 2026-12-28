@@ -34,6 +34,21 @@
       <option value="epic">Epic</option>
     </select>
   </label>
+  <button id="pause" aria-label="Settings" aria-keyshortcuts="Escape" title="Settings (Esc)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" style="stroke-width:4"/></svg>
+  </button>
+  <div id="stats"></div>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <h1 id="settingsTitle" tabindex="-1" autofocus>Settings</h1>
+    <label>Graphics <select id="preset"></select></label>
+    <label>Sound <input type="checkbox" id="enabled"></label>
+    <label>Volume <input type="range" id="volume" value="100"><output for="volume"></output></label>
+    <label>Sensitivity <input type="range" id="sensitivity" min="10" max="300" step="5" value="100"><output for="sensitivity"></output></label>
+    <h2>Debug</h2>
+    <label>FPS &amp; resolution <input type="checkbox" id="showFps"></label>
+    <label>Camera coordinates <input type="checkbox" id="position"></label>
+    <button id="resume">Resume</button>
+  </dialog>
   <div id="touch">
     <div id="stick" role="group" aria-label="Move"><i></i></div>
     <button id="scope" aria-label="Scope" aria-pressed="false"></button>

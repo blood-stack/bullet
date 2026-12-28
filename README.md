@@ -27,7 +27,7 @@ Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
 pnpm dev
 ```
 
-Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. Every page load starts muted. Only the top-right speaker button turns sound on. The workspace pins Blood and the math package. All game art is included.
+Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. Every page load starts muted. Enable sound with the top-right speaker or in Settings. The workspace pins Blood and the math package. All game art is included.
 
 The server builds the module and serves only `web/` on a free port. With Tailscale active, use the printed phone address. For loopback only, run `pnpm build` followed by `node scripts/serve.mjs static --dir web --host 127.0.0.1`.
 
@@ -45,9 +45,11 @@ Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower f
 | Scope | Right-click to toggle zoom | Tap the sight to toggle |
 | Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
-| Release the pointer | Escape | — |
-| Sound | Click the top-right speaker after releasing the pointer with Escape | Tap the top-right speaker |
-| Graphics | Press Q to cycle, or use the upper-right selector after Escape | Tap the upper-right selector |
+| Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
+| Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
+| Graphics | Press Q to cycle, or choose a preset in Settings | Tap the upper-right selector |
+
+Settings remembers volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
 
 **Auto** adjusts to measured frame times. Low, Medium, High and Epic stay fixed. The browser remembers your selection when storage is available. Use Auto again if a manual setting is slow. High and Epic project long shadows from the scenery and walkers. At 1080p and 1× display scale, Epic renders at 2400 × 1350 before display. Its buffer tops out at 8.29 megapixels, enough for native 3840 × 2160. All levels keep the high-detail victim for close-ups and preserve the same aiming and shot simulation.
 

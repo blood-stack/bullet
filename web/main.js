@@ -33,7 +33,11 @@ async function start() {
   let raf, previous, started
   function frame(now) {
     try {
-      if (!metrics?.paused) {
+      if (controls.paused) {
+        step = null
+        previous = undefined
+      } else if (!metrics?.paused) {
+        step ??= scheduler(now)
         const {ticks,alpha,ms} = step(now)
         quality = adapt(ms,controls.quality)
         const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
@@ -49,7 +53,7 @@ async function start() {
         const data = game.frame(alpha,width/height,quality)
         const beforeDraw = performance.now()
         draw(data,width,height,quality)
-        controls.update(data.view)
+        controls.update(data.view,ms)
         play(data.view)
         if (metrics) {
           const v = data.view, end = performance.now()

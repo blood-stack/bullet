@@ -4,15 +4,17 @@ Open the game in Google Chrome with acceleration enabled. Check the opening, pla
 
 | Action | Expected |
 |---|---|
-| Zoom, move and fire before touching the speaker. Press Escape, toggle sound, zoom and fire again. Mute and reload. | Only the speaker enables quiet wind. Zoom adds no hiss. A lethal shot has one heavy impact. Muting stops all sounds. Reload starts muted. |
+| Zoom, move and fire before touching the speaker. Press Escape, enable Sound, resume, zoom and fire again. Mute and reload. | Wind starts only after enabling sound. Zoom adds no hiss. A lethal shot has one heavy impact. Muting stops all sounds. Reload starts muted. |
+| Press Escape mid-shot or tap pause. Try movement and reload. Toggle both debug options and resume. | The camera freezes and the pointer releases. The shot continues on resume. FPS, resolution and XYZ appear. |
+| Set sensitivity to 50% and volume to zero. Enable sound, resume, then reload. | The same swipe or mouse motion turns half as far. Wind and shots stay silent. Both slider values survive reload. |
 | Open a fresh page without input. | A spinning brass projectile passes through drifting embers. A slow-motion hit fills the frame, followed by the rifle and an ejected casing. The first regular target appears in the reticle with five rounds and eight creatures. |
 | Click during the opening and repeat on a fresh page with a movement key. | The camera yields immediately to the interaction. A click can fire the first assisted shot. |
 | Move the mouse over the game without clicking. Right-click once, aim at the closest head, right-click again and fire. Then aim directly at an exposed torso and fire after cycling. | Aim follows the mouse without firing. The 8× scope stays open until the second click and fills the viewport with a fine crosshair and graduated markings. The head and body replays push in to different contact points with different spray. A headshot removes the whole head on contact, with fragments and jets of blood from the neck. Torso hits leave the head intact. Other creatures freeze during playback. |
-| Click during a replay and press Escape. Deny pointer lock and drag. | Playback ends, the pointer releases, and dragging changes aim without firing. |
+| Click during a replay and press Escape. Resume, deny pointer lock and drag. | Playback ends, the pointer releases, and dragging changes aim without firing. |
 | Walk to each edge, shoot a masonry wall, then line up with an exposed target. | Movement stops at the roof boundaries. Cover blocks shots and attraction. The survivors approach the building. |
 | Fire five times, waiting for the bolt each time. Reload a partially used magazine with R. | Automatic and manual reload both return to five. Clearing all eight produces a valley shot and a fresh playable group. |
 | On a phone, stand in portrait, tap scope, move the stick and swipe across the scope while firing. Repeat in landscape. | All fingers work independently. The page stays fixed. No control overlaps a cutout. Scope toggles off with a second tap. |
 | Inspect the initial gameplay view on a wide monitor and a phone. | The eclipse clears the peaks. The ruined abbey, wrecks and scorched ground frame the walkers. The front sight and touch controls leave the reticle clear. |
-| Press Q while aiming and then release the pointer with Escape. Use the graphics selector and reload. | Each manual mode holds. The last selection returns. Changing settings consumes no shots. Auto responds to sustained slow frames. |
+| Press Q while aiming and then release the pointer with Escape. Choose a preset in Settings, resume and reload. | Each manual mode holds. The last selection returns. Changing settings consumes no shots. Auto responds to sustained slow frames. |
 | Choose Epic on a 3840 × 2160 display, then switch to Low. | Epic uses a native 4K buffer with cast shadows. Low reduces resolution and vegetation while keeping the HUD sharp. |
 | Open /bullet without its trailing slash and reload on mobile data. | The slash is added. The complete game runs, including audio after tapping the speaker. |

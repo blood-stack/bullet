@@ -21,6 +21,11 @@ async function open(browser,options) {
     window.AudioContext = class extends AudioContext {
       constructor() { super(); window.soundContext = this; this.samples = [] }
       recordings = []
+      createGain() {
+        const gain = super.createGain()
+        this.master ??= gain
+        return gain
+      }
       createBufferSource() {
         const source = super.createBufferSource()
         const start = source.start.bind(source)
@@ -78,7 +83,28 @@ async function desktop(page) {
   assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[7,4,1])
   await shot(page,'lethal')
   await page.keyboard.press('Escape')
-  await page.waitForFunction(()=>!document.pointerLockElement && bullet.view[7]===0)
+  const menu = page.locator('#settings')
+  assert.ok(await menu.isVisible(),'Escape opens settings')
+  await page.waitForFunction(()=>!document.pointerLockElement)
+  const paused = await page.evaluate(()=>Array.from(bullet.view))
+  await page.keyboard.press('r')
+  await page.keyboard.press('q')
+  await page.waitForTimeout(250)
+  assert.deepEqual(await page.evaluate(()=>Array.from(bullet.view)),paused)
+  await menu.locator('select').selectOption('low')
+  await page.locator('#sensitivity').fill('150')
+  await page.locator('#volume').fill('40')
+  await page.locator('#showFps').check()
+  await page.locator('#position').check()
+  await page.keyboard.press('Escape')
+  assert.ok(!await menu.isVisible())
+  await page.waitForFunction(()=>bullet.view[7]===0 && bullet.view[31]===4)
+  await page.waitForFunction(()=>document.querySelector('#stats').textContent.includes('FPS'))
+  await page.keyboard.press('Escape')
+  await menu.locator('select').selectOption('auto')
+  assert.equal(await page.locator('#sensitivity').inputValue(),'150')
+  await page.locator('#sensitivity').fill('100')
+  await page.locator('#resume').click()
   await page.waitForFunction(()=>bullet.view[13]===0)
   await page.keyboard.press('r')
   await page.waitForFunction(()=>bullet.view[14]>0)
@@ -95,8 +121,14 @@ async function desktop(page) {
   await page.waitForFunction(x=>bullet.view[3]<x-.05,beforeHover)
   assert.equal(await page.evaluate(()=>bullet.view[10]),5)
   const sound = page.locator('#sound')
-  await sound.click()
+  await page.keyboard.press('Escape')
+  await page.locator('#enabled').check()
   await page.waitForFunction(()=>window.soundContext?.state==='running')
+  assert.ok(await page.evaluate(()=>Math.abs(soundContext.master.gain.value-.4)<.001))
+  await page.locator('#volume').fill('0')
+  await page.waitForFunction(()=>soundContext.master.gain.value<.001)
+  await page.locator('#volume').fill('40')
+  await page.locator('#resume').click()
   assert.equal(await sound.getAttribute('aria-pressed'),'true')
   await page.waitForFunction(()=>window.soundContext.samples?.length===2)
   const lengths = await page.evaluate(()=>soundContext.samples.sort((a,b)=>a-b))
@@ -107,7 +139,7 @@ async function desktop(page) {
   await sound.click()
   await page.waitForFunction(()=>window.soundContext.state==='suspended')
   assert.equal(await sound.getAttribute('aria-pressed'),'false')
-  pass('Desktop lethal camera, scope toggle, hover, movement, reload, skip, drag fallback')
+  pass('Desktop pause, settings, volume, lethal camera, scope toggle, hover, movement, reload, skip, drag fallback')
 }
 
 async function graphics(page) {
@@ -119,6 +151,7 @@ async function graphics(page) {
   await page.waitForFunction(()=>window.bullet?.ready && bullet.view[7]===0)
   assert.equal(await page.evaluate(()=>!!window.soundContext),false,'reload stays silent')
   assert.equal(await selector.inputValue(),'medium')
+  assert.equal(await page.locator('#volume').inputValue(),'40')
   const levels={low:4,medium:2,high:1,epic:0}
   const widths=[]
   for (const [name,level] of Object.entries(levels)) {
@@ -155,6 +188,9 @@ async function mobile(browser) {
     await page.touchscreen.tap(width*.5,height*.38)
     await page.waitForFunction(()=>bullet.view[7]===0)
     await page.waitForTimeout(230)
+    await page.locator('#pause').tap()
+    assert.ok(await page.locator('#settings').isVisible())
+    await page.locator('#resume').tap()
     const settings=page.locator('#quality')
     const area=await settings.boundingBox()
     assert.ok(area && area.height>=48 && area.width>=48 && area.x>85 && area.x+area.width<width-49)

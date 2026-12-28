@@ -1,10 +1,12 @@
 export function soundscape() {
   const button = document.getElementById('sound')
+  const toggle = document.getElementById('enabled'), volume = document.getElementById('volume')
   if (!window.AudioContext) {
     button.hidden = true
+    toggle.disabled = volume.disabled = true
     return () => {}
   }
-  let context, noise, impact, effects, enabled = false
+  let context, master, noise, impact, effects, enabled = false
   async function sample(name) {
     const response = await fetch(new URL(name,import.meta.url))
     if (!response.ok) throw Error(name+' download failed ('+response.status+')')
@@ -16,16 +18,23 @@ export function soundscape() {
     source.loop = loop
     source.playbackRate.value = rate
     gain.gain.value = volume
-    source.connect(gain).connect(loop ? context.destination : effects)
+    source.connect(gain).connect(loop ? master : effects)
     source.start()
   }
   function sync() {
     if (enabled && !document.hidden) context.resume()
     else context.suspend()
   }
+  toggle.onchange = () => button.click()
+  volume.addEventListener('input',()=>{
+    if (master) master.gain.setTargetAtTime(volume.valueAsNumber/100,context.currentTime,.01)
+  })
   button.addEventListener('click',()=>{
     if (!context) {
       context = new AudioContext()
+      master = context.createGain()
+      master.gain.value = volume.valueAsNumber/100
+      master.connect(context.destination)
       noise = context.createBuffer(1,context.sampleRate*2,context.sampleRate)
       const samples = noise.getChannelData(0)
       for (let i=0; i<samples.length; i++) samples[i] = Math.random()*2-1
@@ -33,10 +42,10 @@ export function soundscape() {
       sample('./impact.mp3').then(buffer=>{ impact = buffer }).catch(console.warn)
       document.addEventListener('visibilitychange',sync)
     }
-    enabled = !enabled
+    toggle.checked = enabled = !enabled
     if (enabled) {
       effects = context.createGain()
-      effects.connect(context.destination)
+      effects.connect(master)
     } else effects.disconnect() // Don't resume an old gunshot on the next click.
     button.setAttribute('aria-pressed',String(enabled))
     sync()

@@ -14,6 +14,26 @@ export function bindControls(canvas) {
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
   const quality = byId('quality')
+  const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
+  const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
+  preset.innerHTML = quality.innerHTML
+  preset.onchange = () => {
+    quality.value = preset.value
+    quality.dispatchEvent(new Event('change'))
+  }
+  for (const slider of [sensitivity,byId('volume')]) {
+    const key = 'bullet.'+slider.id
+    try {
+      const value = localStorage.getItem(key)
+      if (value && Number(value) >= Number(slider.min) && Number(value) <= Number(slider.max || 100)) slider.value = value
+    } catch {}
+    const display = () => { slider.nextElementSibling.value = slider.value+'%' }
+    display()
+    slider.addEventListener('input',()=>{
+      display()
+      try { localStorage.setItem(key,slider.value) } catch {}
+    })
+  }
   const preference = 'bullet.quality'
   try {
     const saved = localStorage.getItem(preference)
@@ -28,7 +48,7 @@ export function bindControls(canvas) {
   let zoom = 0, scoped = false, drag = null
   const locked = () => document.pointerLockElement === canvas
   function aim(dx,dy) {
-    const speed = (.08 - .07 * zoom) * Math.PI / 180
+    const speed = (.08 - .07 * zoom) * Math.PI / 180 * sensitivity.valueAsNumber / 100
     yaw += dx * speed
     pitch -= dy * speed
   }
@@ -42,6 +62,7 @@ export function bindControls(canvas) {
     else drag = {x:e.clientX,y:e.clientY,moved:false}
   })
   window.addEventListener('mousemove', e => {
+    if (menu.open) return
     if (locked() || drag || e.target === canvas) {
       if (drag && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) > 4) drag.moved = true
       aim(e.movementX,e.movementY)
@@ -57,17 +78,19 @@ export function bindControls(canvas) {
   })
   window.addEventListener('keydown', e => {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
+    if (menu.open) return
+    if (e.code === 'Escape') {
+      e.preventDefault()
+      pause()
+      return
+    }
     if (e.target === quality) return
     if (e.code === 'KeyQ' && document.body.classList.contains('play')) {
       quality.selectedIndex = (quality.selectedIndex+1)%quality.length
       quality.dispatchEvent(new Event('change'))
       return
     }
-    if (e.code === 'Escape') {
-      scoped = false
-      document.exitPointerLock?.()
-    }
-    if (!['KeyW','KeyA','KeyS','KeyD','KeyR','Space','Escape'].includes(e.code)) return
+    if (!['KeyW','KeyA','KeyS','KeyD','KeyR','Space'].includes(e.code)) return
     if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return
     keys.add(e.code)
     skip = 1
@@ -116,12 +139,27 @@ export function bindControls(canvas) {
   })
   window.addEventListener('pointermove',move)
   for (const type of ['pointerup','pointercancel','lostpointercapture']) window.addEventListener(type,release)
-  window.addEventListener('blur', () => {
+  function clearInput() {
     keys.clear()
     for (const pointerId of fingers.keys()) release({pointerId})
     drag = null
     scoped = false
     yaw = pitch = fire = load = skip = 0
+  }
+  window.addEventListener('blur',clearInput)
+  function pause() {
+    if (menu.open) return
+    clearInput()
+    if (locked()) document.exitPointerLock()
+    preset.value = quality.value
+    menu.showModal()
+  }
+  byId('pause').onclick = pause
+  byId('resume').onclick = () => menu.close()
+  menu.onclose = () => canvas.focus()
+  // Chrome can consume Escape itself while the pointer is locked.
+  document.addEventListener('pointerlockchange',()=>{
+    if (!locked()) pause()
   })
   byId('touch').addEventListener('click',e => {
     if (e.detail || !e.target.closest('button')) return
@@ -131,7 +169,9 @@ export function bindControls(canvas) {
     else fire = 1
   })
 
+  let elapsed = 0, frames = 0
   return {
+    get paused() { return menu.open },
     get quality() { return quality.value },
     read() {
       const result = [x+keys.has('KeyD')-keys.has('KeyA'),y+keys.has('KeyW')-keys.has('KeyS'),
@@ -139,7 +179,17 @@ export function bindControls(canvas) {
       yaw = pitch = fire = load = skip = 0
       return result
     },
-    update(view) {
+    update(view,ms=0) {
+      if (fps.checked || position.checked) {
+        elapsed += ms
+        frames++
+        if (elapsed >= 250) {
+          const rate = fps.checked ? Math.round(frames*1000/elapsed)+' FPS  '+canvas.width+' × '+canvas.height : ''
+          const xyz = position.checked ? 'XYZ  '+Array.from(view.subarray(0,3),n=>n.toFixed(2)).join('  ') : ''
+          stats.textContent = [rate,xyz].filter(Boolean).join('\n')
+          elapsed = frames = 0
+        }
+      } else if (stats.textContent) stats.textContent = ''
       zoom = view[12]
       document.body.classList.toggle('play',view[7] === 0)
       document.body.classList.toggle('scoped',zoom > .6)
