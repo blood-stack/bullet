@@ -17,3 +17,13 @@ The first local Chrome pass cleared the desktop shot and 4K checks but stopped a
 ## Chrome hover sampling
 
 A later run measured −0.0207694 radians, the 50% sensitivity turn for −85 px instead of −120 px. The drag ended in 35 px steps. The [earlier sensitivity check](2026-12-28-aim-speed.md) explains where to measure the input. Waiting for the simulation to consume the final drag delta restored the −1.68° hover check. The desktop and four emulated touch checks passed together.
+
+## Shared checkout changed during verification
+
+The requested delivery was local only. The work began at `a464cab` with no changes. During Chrome testing a concurrent writer committed the 24 changed paths as `c926387` at 16:11:27 local time. The remote-tracking reflog records an update by push at 16:11:34. A read-only remote check confirmed the same SHA on `main`. The reflog identifies the operation but does not identify the initiating session.
+
+The lookup for “parallel session committed shared working tree” hit the same duplicate registry entry. No history was rewritten. The original diff was saved under ignored `output/playwright/flight-implementation.patch` and passed `git apply --reverse --check` at `c926387`. Check both refs during parallel verification and coordinate a single owner for publishing. Restoring the original unpublished state would require a separate decision about shared history.
+
+## Opening timing under load
+
+The first Chrome run with the new wake stopped before victory and palette checks. Impact took 1,297.8 ms and handoff took 2,414.4 ms against existing 1,200 ms and 2,000 ms limits. The next host sample showed one-minute load 54.15, nine available CPUs and 38% GPU use. The lookup for “headless Chrome slow cold impact handoff timing” hit the duplicate registry entry. Check contention and repeat with the original limits, keeping the failed run in `output/playwright/flight-chrome.log`.
