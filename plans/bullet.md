@@ -170,10 +170,11 @@ User additions apply throughout. Serve the full playable game at bloodstack.dev/
 - [x] Run worker checks in isolated worktrees. Integrate core simulation, scene geometry and WebGL, review each diff and test again.
 - [x] Compare native and Wasm over 30,000 ticks. Check drop, moving targets, cover, cycling, assistance and playback.
 - [x] Test desktop, 360×800, 390×844, 430×932 and landscape with concurrent fingers. Capture projectile, impact, roaming and scope.
-- [ ] Log three foreground 60 s runs covering repeated hits, frame time, hardware, drawing buffer and quality. Check compressed transfer.
+- [x] Check compressed transfer and record three 60 s offscreen Chrome runs covering repeated hits, frame times, hardware, drawing buffer and quality.
+- [ ] Qualify three on-screen 60 s runs at 1080p. Both attempts stalled. See [frame timing](#frame-timing).
 - [x] Verify tailnet HTTP response.
 - [ ] Verify physical mobile use. The connected device list was empty.
-- [ ] Run Blood check, lint, release tests, Wasm and browser regression checks. Verify the public path and asset bytes.
+- [x] Run Blood check, lint, release tests, Wasm and browser regression checks. Verify the public path and asset bytes.
 
 Exclude multiplayer, progression, inventory, campaigns, death and onboarding. The usability goal is a first-time player landing a cinematic headshot in five seconds.
 
@@ -259,3 +260,21 @@ View.eye and View.look are world points. Phase 0 is gameplay, 1 the free opening
 5. **feat: integrate the crimson district and slow-motion impact scenes** — modelling 0763353. The first combined check exposed two package-private rifle functions. Renaming the constructor kept its caller and the simulation separate. See the [integration record](../docs/postmortem/2026-12-28-integration.md). The user replaced the initial blue lighting with a dark blood-red arena. The original roaming frame had only 19% of samples below luma 75. The original color test failed at tick 12. The revised opening, impact and roaming frames passed at 96%, 97% and 97%, with red dominant in each. Two model checks first reported zero samples on the curved tip and gate vent. Both passed with the revised geometry. The new rifle position clears the central enemy. The skyline and the optic share the eclipse colors.
 
 On the assembled build, blood check, 18 release tests and pnpm test passed. The latter verified 30,000 ticks, digest 207022868, six Node checks and 48,415 gzip bytes. The device preview bound 0.0.0.0 on a free port and returned HTTP 200 at the printed tailnet address. Chrome captured opening, bolt, roaming, impact and scope. An initial scope state leak between viewport tests reproduced as 1 instead of 0. Reloading each viewport and asserting the state during a swipe passed for 360×800, 390×844, 430×932 and 844×390. Headed Chrome on the GTX 1070 reported 763 ms to the first submitted frame, 550 ms playback to impact and 1200 ms to control. The separate fresh-context headless run reported 2271 ms, 550 ms and 1217 ms. These are local timings, not mobile-network timings.
+
+6. **docs: record Bullet production and frame timing checks** — Bullet cff9310 is the game revision. The standalone source repository has no upstream. Bloodstack published the nine files and routing change in 2a45f21 and the verification record in c4eb3a9. Both site commits reached origin/main. All 22 site checks passed. The two Vercel releases used identical static content. The final deployment dpl_DEvfCkPuAJr2ZpKY4NSwpyVP55oL reported Ready for c4eb3a9 and the bloodstack.dev alias. The existing Vercel project rejected the Git connection. Future updates still require a direct release.
+
+The [public game](https://bloodstack.dev/bullet) returned one 307 redirect to /bullet/ and HTTP 200. The release check matched all nine files, including the Wasm MIME type. Home HTML matched Git, and /brightwick/ returned 200. A fresh Chrome page without the benchmark flag reached eight enemies and five rounds. Clicking the centre played the lethal shot and returned to seven enemies and four rounds without script or network errors. The palette check passed on production. Live Chrome also exercised the scope, reload, pointer release, drag fallback and simultaneous touches at all four sizes. One fresh headless context measured 2111 ms to first submitted frame, then 550 ms to impact and 1233 ms to player control. No physical phone appeared in the device list.
+
+Blood lint exited 0 with large-copy advisories for Game and View. The toolchain used its temporary cache fallback. The final rebuild and replay matched the live release. The payload total was 127,796 raw bytes and 48,415 bytes when compressed with gzip. Use the [reproduction commands](../README.md#architecture-and-checks) and [manual checks](../docs/smoke-tests.md) to repeat the verification.
+
+### Frame timing
+
+Chrome 159 on Linux, NVIDIA GTX 1070 via ANGLE OpenGL, 1920×1080 viewport, 60 seconds per run. Each offscreen tab reported visible with zero blur or visibility events and completed 12 lethal replays. The following are requestAnimationFrame callback intervals. They do not measure presented frames.
+
+| Run | Calls/s | Median ms | p95 ms | p99 ms | Max ms | Drawing buffer and quality levels |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 54.87 | 16.7 | 33.3 | 33.4 | 1050.0 | 1920×1080 at 0 and 1, 1651×929 at 2 |
+| 2 | 55.23 | 16.7 | 33.3 | 33.4 | 150.0 | 1920×1080 at 0 |
+| 3 | 55.17 | 16.7 | 33.3 | 49.9 | 133.3 | 1920×1080 at 0 and 1 |
+
+Two on-screen attempts slowed to one callback per second even at 1190×670. The harness rejected 8 and 2 kills respectively, below the required 10. No blur or visibility event was observed in the instrumented second attempt. A short offscreen control measured 60 calls/s idle, 56.2 clearing WebGL and 56.6 playing at 1080p. The cause of the stalls remains unresolved. The 60 FPS target is unmet. Keep the original gates and repeat on a dedicated display. Raw samples and screenshots stay under ignored captures/.
