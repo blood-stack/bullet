@@ -207,19 +207,19 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #pause img { display: block; width: 100%; height: auto; pointer-events: none }
 #stats {
   position: fixed;
-  top: calc(max(10px,env(safe-area-inset-top)) + var(--brand-h) + 10px);
-  left: var(--left);
+  top: calc(max(22px,env(safe-area-inset-top)) + 110px);
+  right: var(--right);
+  left: auto;
   white-space: pre;
-  padding: 5px 9px;
+  padding: 0;
   font: bold 13px/1.5 ui-monospace,SFMono-Regular,monospace;
   letter-spacing: .03em;
   color: #ffb199;
-  background: #0b0202e6;
-  border: 1px solid #ff3a2440;
-  border-left: 2px solid var(--hot);
-  border-radius: 2px;
-  box-shadow: 0 2px 10px #0008, inset 0 0 14px #ff2a0010;
-  text-shadow: 0 1px 2px #000;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 2px #000, 0 0 6px #0009;
+  text-align: right;
   pointer-events: none;
 }
 #stats:empty { display: none }
