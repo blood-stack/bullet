@@ -5,3 +5,4 @@
 - Keep focus and visibility evidence with frame times. A background interval can appear as a sudden drop to one callback a second even at minimum resolution.
 - Start the opening simulation clock after WebGL setup. The timestamp of the first animation callback can precede GPU readiness by more than a second. Report cold load time separately.
 - Keep HUD clicks after aim-sensitive mouse checks. A simulation reset leaves Chrome’s pointer position intact, changing the next relative movement.
+- Check link previews against the game HTML and fetch the declared image. Repository artwork alone does not cover game links.

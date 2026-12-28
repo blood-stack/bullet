@@ -84,7 +84,9 @@ Frame rate depends on the GPU. [Three 1080p viewport runs](plans/apocalypse.md#p
 
 ## Release for site maintainers
 
-The site ships the built game from the sibling Bloodstack checkout. Run `node scripts/publish.mjs` to test and copy the 15 release files into a clean `../bloodstack/plans/prototype/bullet/`. Review and commit that directory with the site changes. Deploy the committed static site and its Vercel configuration to the existing Bloodstack project. Run `node scripts/publish.mjs --verify` to compare the public route, Wasm content type and all 15 responses against the local release. The copy command never deploys by itself.
+Link previews use [the public PNG](https://bloodstack.dev/bullet/social-preview.png) even when testing locally. Run `node scripts/check-preview.mjs` to verify the published tags and PNG, or append a local preview URL to check that page. The publisher copies [the artwork](assets/social-preview.png) separately so players do not download it during startup.
+
+The site ships the built game from the sibling Bloodstack checkout. Run `node scripts/publish.mjs` to test and copy the 16 release files into a clean `../bloodstack/plans/prototype/bullet/`. Review and commit that directory with the site changes. Deploy the committed static site and its Vercel configuration to the existing Bloodstack project. Run `node scripts/publish.mjs --verify` to compare the public route, Wasm content type and all 16 responses against the local release. The copy command never deploys by itself.
 
 ## License
 

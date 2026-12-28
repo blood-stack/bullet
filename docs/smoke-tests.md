@@ -4,6 +4,7 @@ Open the game in Google Chrome with acceleration enabled. Check the opening, pla
 
 | Action | Expected |
 |---|---|
+| Run the preview check described in the README. | The game declares an absolute image URL and the public PNG matches the tracked artwork. |
 | Zoom, move and fire before touching the speaker. Press Escape, enable Sound, resume, zoom and fire again. Mute and reload. | Wind starts only after enabling sound. Zoom adds no hiss. A lethal shot has one heavy impact. Muting stops all sounds. Reload starts muted. |
 | Press Escape mid-shot or tap pause. Try movement and reload. Toggle both debug options and resume. | The camera freezes and the pointer releases. The shot continues on resume. FPS, resolution and XYZ appear. |
 | Set sensitivity to 50% and volume to zero. Enable sound, resume, then reload. | The same swipe or mouse motion turns half as far. Wind and shots stay silent. Both slider values survive reload. |

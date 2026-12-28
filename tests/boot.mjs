@@ -34,3 +34,11 @@ test('entry, modules and Wasm fit the compressed budget and resolve from subpath
   assert.ok(bytes<=1000000)
   console.log(JSON.stringify({gzip:bytes}))
 })
+
+test('link previews declare the public Bullet artwork without running JavaScript',()=>{
+  const head = readFileSync('web/index.html','utf8').split('</head>')[0]
+  for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+    assert.ok(head.includes(tag+' content="https://bloodstack.dev/bullet/social-preview.png"'),tag)
+  }
+  assert.match(head,/name="twitter:card" content="summary_large_image"/)
+})
