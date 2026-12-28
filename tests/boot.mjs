@@ -85,4 +85,19 @@ test('link previews declare the public Bullet artwork without running JavaScript
     assert.ok(head.includes(tag+' content="https://bloodstack.dev/bullet/social-preview.png"'),tag)
   }
   assert.match(head,/name="twitter:card" content="summary_large_image"/)
+  assert.match(head,/property="og:site_name" content="Bullet"/)
+  for (const tag of ['property="og:description"','name="twitter:description"']) {
+    assert.ok(head.includes(tag+' content="Hold a rooftop against five infected with one rifle and unlimited rounds; every lethal shot replays in slow motion."'),tag)
+  }
+  assert.match(head,/property="og:image:width" content="1280"/)
+  assert.match(head,/property="og:image:height" content="640"/)
+  assert.match(head,/property="og:image:alt" content="[^"]*60 FPS HUD/)
+})
+
+test('social preview artwork stays 1280x640 and small enough to share',()=>{
+  const png = readFileSync('assets/social-preview.png')
+  assert.deepEqual([...png.subarray(0,8)],[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])
+  assert.equal(png.readUInt32BE(16),1280)
+  assert.equal(png.readUInt32BE(20),640)
+  assert.ok(png.length<1048576,'card under 1 MB, got '+png.length)
 })
