@@ -6,7 +6,7 @@ Part of [bloodstack](https://github.com/blood-stack) by [Kevin Mok](https://kevi
 
 Five infected are closing in. Your rifle never runs dry, and every shot draws the survivors closer.
 
-![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)
+![A scoped rifle overlooks infected walkers in a scorched valley under a red eclipse](assets/valley.jpg)
 
 **Before you play** — Expect stylized gore and a brief flash. The game starts muted. Enable sound with the speaker or in Settings. Click, tap or use a movement key to skip the opening.
 
