@@ -1,12 +1,16 @@
 # Bullet
 
-[Play Bullet](https://bloodstack.dev/bullet) · A rooftop sniper game where the camera follows every lethal shot in slow motion.
+[Play Bullet in your browser](https://bloodstack.dev/bullet/) · Defend a rooftop and follow each lethal shot in slow motion.
+
+Eight infected are closing in. Your rifle holds five rounds, and every shot draws the survivors closer. Do you reload while the nearest target is still across the valley, or take one more shot and risk an empty magazine?
 
 ![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)
 
-Five rounds in the magazine. Eight infected in the valley. Every shot draws the survivors closer. You can play a round in a desktop or phone browser, then explore how Blood calculates the bullet’s path and uses the same trajectory to replay the impact.
+**Before you play** — Expect stylized gore and a brief flash. The live demo can start playing sound on your first click, tap or keypress. Click, tap or use a movement key to skip the opening.
 
-Expect stylized gore and a brief flash. Click, tap or press a movement key to skip the opening.
+**How the replay works** — Blood [traces the bullet](bulletcore/ballistics.blood) in 1/60-second steps, accounting for gravity and moving targets. On a lethal hit, the [replay camera](bulletcore/camera.blood) follows that same trajectory all the way to impact. Click or tap to get straight back to the rooftop.
+
+![The replay camera tracks a spinning brass projectile across the valley](assets/flight.jpg)
 
 ## Tech Stack
 
@@ -17,8 +21,6 @@ Expect stylized gore and a brief flash. Click, tap or press a movement key to sk
 | [WebGL2 and GLSL](web/shaders.js) | Instanced drawing reuses mesh data across the valley. Shaders animate the infected, project shadows and light the scene. |
 | [JavaScript](web/main.js) | Connects the browser’s mouse, keyboard, touch and audio APIs to the game without runtime packages. |
 
-![The replay camera tracks a spinning brass projectile across the valley](assets/flight.jpg)
-
 ## Setup
 
 Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), wasm-ld-19, Node 22 and pnpm. Clone this repository and run the following from its root.
@@ -27,15 +29,17 @@ Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
 pnpm dev
 ```
 
-Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. Every page load starts muted. Enable sound with the top-right speaker or in Settings. The workspace pins Blood and the math package. All game art is included.
+Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. The workspace pins Blood and the math package. All game art is included.
 
 The server builds the module and serves only `web/` on a free port. With Tailscale active, use the printed phone address. For loopback only, run `pnpm build` followed by `node scripts/serve.mjs static --dir web --host 127.0.0.1`.
 
 ## Usage
 
+**Live demo and local build differ.** In the [demo](https://bloodstack.dev/bullet/), Escape leaves the scope and releases the pointer. The local build adds the pause menu and Settings described below. It starts muted on every page load.
+
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
-Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. The fifth shot triggers an automatic reload. Clear the valley and the next group arrives after a short camera move. Progress stays in memory and resets on reload.
+Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear the valley and the next group arrives after a short camera move. Refreshing the page resets progress.
 
 | Action | Desktop | Touch |
 |---|---|---|
@@ -45,11 +49,11 @@ Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower f
 | Scope | Right-click to toggle zoom | Tap the sight to toggle |
 | Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
-| Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
-| Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
+| Pause and open Settings (local) | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
+| Sound (local) | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
 | Graphics | Press Q to cycle, or choose a preset in Settings | Tap the upper-right selector |
 
-Settings remembers volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
+The local build saves volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
 
 **Auto** adjusts to measured frame times. Low, Medium, High and Epic stay fixed. The browser remembers your selection when storage is available. Use Auto again if a manual setting is slow. High and Epic project long shadows from the scenery and walkers. At 1080p and 1× display scale, Epic renders at 2400 × 1350 before display. Its buffer tops out at 8.29 megapixels, enough for native 3840 × 2160. All levels keep the high-detail victim for close-ups and preserve the same aiming and shot simulation.
 
@@ -78,7 +82,7 @@ Leave the benchmark in front for three 60-second samples. The harness rejects fo
 
 Frame rate depends on the GPU. [Three 1080p viewport runs](plans/apocalypse.md#performance) averaged 49.55 animation callbacks per second in headless Chrome on a GTX 1070 with Auto enabled. Those runs do not establish display or phone frame rates.
 
-## Release
+## Release for site maintainers
 
 The site ships the built game from the sibling Bloodstack checkout. Run `node scripts/publish.mjs` to test and copy the 15 release files into a clean `../bloodstack/plans/prototype/bullet/`. Review and commit that directory with the site changes. Deploy the committed static site and its Vercel configuration to the existing Bloodstack project. Run `node scripts/publish.mjs --verify` to compare the public route, Wasm content type and all 15 responses against the local release. The copy command never deploys by itself.
 
