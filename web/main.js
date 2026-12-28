@@ -15,7 +15,7 @@ function fail(reason) {
 }
 
 async function start() {
-  const controls = bindControls(canvas)
+  const controls = bindControls(canvas,()=>game.reset())
   const play = soundscape()
   async function asset(name) {
     const res = await fetch(new URL(name,import.meta.url))
@@ -53,7 +53,7 @@ async function start() {
         const data = game.frame(alpha,width/height,quality)
         const beforeDraw = performance.now()
         draw(data,width,height,quality)
-        controls.update(data.view,ms)
+        controls.update(data,ms)
         play(data.view)
         if (metrics) {
           const v = data.view, end = performance.now()
@@ -90,7 +90,7 @@ async function start() {
       const [w,h] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
       const data = game.frame(1,w/h,quality)
       draw(data,w,h,quality)
-      controls.update(data.view)
+      controls.update(data)
       metrics.view = data.view
     }
   }

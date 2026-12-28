@@ -39,7 +39,7 @@ Press Escape or tap pause to open Settings in the [live game](https://bloodstack
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
-Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear the valley and the next group arrives after a short camera move. Refreshing the page resets progress.
+Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear five waves of five to win. After the last replay, check your accuracy, headshots, longest kill and total kill range. “Warning shots” are misses. Play again starts a fresh run. Refreshing the page resets progress.
 
 | Action | Desktop | Touch |
 |---|---|---|

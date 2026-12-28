@@ -1,4 +1,4 @@
-// view offsets: eye 0..2, target 3..5, vertical degrees 6, phase 7 (play/intro/kill/finish 0/1/2/3),
+// view offsets: eye 0..2, target 3..5, vertical degrees 6, phase 7 (play/intro/kill/finish/victory 0/1/2/3/4),
 // sequence seconds 8, game seconds 9, ammo 10, alive 11, scope 12, bolt 13, reload 14,
 // recoil 15, walk 16, bullet 17..19, direction 20..22, hit 23..25, victim 26, head 27,
 // impact age 28 (-1 before), shot serial 29, aspect 30, quality 31. Actors: x,z,yaw,stride,alive.
@@ -42,6 +42,7 @@ export async function owner(bytes,models) {
       if (used > capacity) throw Error('Invalid instance buffer')
       return {vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
         instances:new Float32Array(b,instances,used*16), scene:new Uint32Array(b,scene,groups*4),
+        run:new Float32Array(b,actors+5*5*4,5),
         view:new Float32Array(b,view,32), actors:new Float32Array(b,actors,5*5)}
     }
   }

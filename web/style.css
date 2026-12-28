@@ -208,7 +208,7 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #settings input[type=range] { width: 42%; min-width: 0 }
 #settings output { text-align: right; min-width: 4ch; font-variant-numeric: tabular-nums }
 #preset { color: inherit; background: #301a13; padding: 6px; font: inherit; border: 1px solid #f4b79260 }
-#resume {
+#resume, #restart {
   position: static;
   width: 100%;
   height: 46px;
@@ -219,7 +219,7 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   color: white;
   cursor: pointer;
 }
-#resume:hover { background: #c82b1c }
+#resume:hover, #restart:hover { background: #c82b1c }
 @media (max-width: 380px) {
   #ammo { gap: 2px; left: 50px }
   #pause { left: 2px }
@@ -233,3 +233,51 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   #resume { grid-area: 5 / 2; margin: 0 }
 }
 body:has(#settings[open]) canvas { object-fit: cover }
+
+#waves {
+  position: absolute;
+  top: max(58px,env(safe-area-inset-top) + 36px);
+  right: var(--right);
+  font: bold 12px monospace;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px black;
+}
+#victory {
+  width: min(92vw,580px);
+  max-width: none;
+  max-height: 96dvh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffebcd;
+  text-align: center;
+  text-transform: uppercase;
+  font: bold clamp(11px,2vw,14px) system-ui;
+  touch-action: pan-y;
+}
+#victory::backdrop { background: radial-gradient(#150200b8,#080000f5) }
+#victory svg { position: absolute; inset: 0; width: 100%; fill: #bc0c08; stroke: none; z-index: -1 }
+#winTitle {
+  margin: 9% 0 5%;
+  font: italic 1000 min(17vw,108px)/1 system-ui;
+  letter-spacing: -.065em;
+  text-shadow: 0 4px #420000, 0 6px 18px #290000;
+}
+#victory p { letter-spacing: .16em; text-shadow: 0 2px 4px black }
+#victory dl {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px 0;
+  padding: 18px 0;
+  background: #100504ba;
+  border-block: 1px solid #ce392d;
+}
+#victory dt { color: #eaa58b }
+#victory dd { font: bold clamp(16px,4.5vw,26px) monospace; margin: 4px 0 0; text-transform: none }
+#restart { width: 60%; margin: 6px auto; text-transform: uppercase; letter-spacing: .12em }
+@media (max-height: 500px) {
+  #victory svg { height: 130px }
+  #winTitle { font-size: 64px; margin: 22px 0 0 }
+  #victory dl { gap: 8px; padding: 8px 0; margin: 0 }
+  #victory dd { font-size: 18px }
+}

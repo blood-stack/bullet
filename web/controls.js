@@ -4,7 +4,7 @@ function icon(path) {
   return `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${path}"/></svg>`
 }
 
-export function bindControls(canvas) {
+export function bindControls(canvas,restart) {
   const stick = byId('stick'), scope = byId('scope'), ammo = byId('ammo')
   const remaining = byId('remaining'), reload = byId('reload')
   scope.innerHTML = icon('M16 5a11 11 0 1 0 .01 0M16 1v10m0 10v10M1 16h10m10 0h10M15 16h2')
@@ -13,6 +13,7 @@ export function bindControls(canvas) {
   ammo.innerHTML = '<i></i>'.repeat(5)
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
+  const victory = byId('victory'), wave = byId('wave')
   const quality = byId('quality')
   const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
   const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
@@ -62,7 +63,7 @@ export function bindControls(canvas) {
     else drag = {x:e.clientX,y:e.clientY,moved:false}
   })
   window.addEventListener('mousemove', e => {
-    if (menu.open) return
+    if (menu.open || victory.open) return
     if (locked() || drag || e.target === canvas) {
       if (drag && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) > 4) drag.moved = true
       aim(e.movementX,e.movementY)
@@ -78,7 +79,7 @@ export function bindControls(canvas) {
   })
   window.addEventListener('keydown', e => {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
-    if (menu.open) return
+    if (menu.open || victory.open) return
     if (e.code === 'Escape') {
       e.preventDefault()
       pause()
@@ -148,7 +149,7 @@ export function bindControls(canvas) {
   }
   window.addEventListener('blur',clearInput)
   function pause() {
-    if (menu.open) return
+    if (menu.open || victory.open) return
     clearInput()
     if (locked()) document.exitPointerLock()
     preset.value = quality.value
@@ -169,9 +170,16 @@ export function bindControls(canvas) {
     else fire = 1
   })
 
+  victory.oncancel = e => e.preventDefault()
+  byId('restart').onclick = () => {
+    restart()
+    victory.close()
+    canvas.focus()
+  }
+
   let elapsed = 0, frames = 0
   return {
-    get paused() { return menu.open },
+    get paused() { return menu.open || victory.open },
     get quality() { return quality.value },
     read() {
       const result = [x+keys.has('KeyD')-keys.has('KeyA'),y+keys.has('KeyW')-keys.has('KeyS'),
@@ -179,7 +187,18 @@ export function bindControls(canvas) {
       yaw = pitch = fire = load = skip = 0
       return result
     },
-    update(view,ms=0) {
+    update({view,run},ms=0) {
+      if (view[7] === 4 && !victory.open) {
+        clearInput()
+        const [waves,shots,heads,longest,distance] = run
+        const kills = waves*5
+        const values = [shots, (100*kills/shots).toFixed(1)+'%', heads, shots-kills,
+          longest.toFixed(1)+' m', (distance/1000).toFixed(2)+' km']
+        victory.querySelectorAll('dd').forEach((el,i)=>el.textContent=values[i])
+        victory.showModal()
+        if (locked()) document.exitPointerLock()
+      }
+      if (wave.textContent !== String(run[0])) wave.textContent = run[0]
       if (fps.checked || position.checked) {
         elapsed += ms
         frames++

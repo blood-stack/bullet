@@ -81,7 +81,10 @@ fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
 
 @export("frame") pub fn frame(base: u32, alpha: f32, aspect: f32, quality: i32) {
     provide { std.Unsafe } {
-        let v = bulletcore.sample(ptr<bulletcore.Game>(base, STATE).read(),alpha)
+        let game = ptr<bulletcore.Game>(base, STATE).read()
+        let v = bulletcore.sample(game,alpha)
+        let run = game.run
+        ptr<[f32;5]>(base,324).write([run.wave.to_f32(),run.shots.to_f32(),run.heads.to_f32(),run.longest,run.distance])
         v.aspect = aspect
         v.quality = quality
         v.imported = ptr<u32>(base,52).read() > 0

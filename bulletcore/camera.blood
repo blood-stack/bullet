@@ -51,7 +51,7 @@ pub fn sample(g: Game, alpha: f32) -> View {
         }
     }
     if v.phase == 1 || v.phase == 2 { chase(g,mut v) }
-    if v.phase == 3 {
+    if v.phase == 3 || v.phase == 4 {
         let lift = ease(v.time/0.86)
         v.scope = 0.0
         v.fov = 32.0+17.0*lift

@@ -25,6 +25,7 @@
   <canvas id="game" aria-label="Bullet, rooftop sniper game" tabindex="0"></canvas>
   <div id="hud" aria-hidden="true">
     <div id="ammo"></div><div id="remaining"></div>
+    <div id="waves">Wave <b id="wave">1</b> / 5</div>
     <div id="reticle"></div><div id="scopeView"></div>
   </div>
   <button id="sound" aria-label="Sound" aria-pressed="false">
@@ -58,6 +59,31 @@
     <label>FPS &amp; resolution <input type="checkbox" id="showFps"></label>
     <label>Camera coordinates <input type="checkbox" id="position"></label>
     <button id="resume">Resume</button>
+  </dialog>
+  <dialog id="victory" aria-labelledby="winTitle">
+    <svg aria-hidden="true" viewBox="0 0 700 260">
+      <filter id="spatter" x="-20%" y="-50%" width="140%" height="200%">
+        <feTurbulence baseFrequency=".035" numOctaves="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="62" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <g filter="url(#spatter)">
+        <path d="M16 179 165 126 71 88 220 98 180 44 326 83 560 29 511 76 682 48 557 114 658 149 492 148 391 183 210 178 61 217 147 159Z"/>
+        <circle cx="86" cy="139" r="17"/><circle cx="582" cy="182" r="13"/>
+        <circle cx="112" cy="57" r="12"/><circle cx="630" cy="100" r="16"/>
+      </g>
+      <path d="M160 143q13 0 13 72t4 0v-72m36 0q6 0 6 44t3 0v-44m276-23q10 0 10 73t4 0v-73"/>
+    </svg>
+    <h1 id="winTitle">Victory</h1>
+    <p>5 waves cleared · 25 kills</p>
+    <dl>
+      <div><dt>Rounds fired</dt><dd></dd></div>
+      <div><dt>Accuracy</dt><dd></dd></div>
+      <div><dt>Headshots</dt><dd></dd></div>
+      <div><dt>Warning shots</dt><dd></dd></div>
+      <div><dt>Longest kill</dt><dd></dd></div>
+      <div><dt>Total kill range</dt><dd></dd></div>
+    </dl>
+    <button id="restart" autofocus>Play again</button>
   </dialog>
   <div id="touch">
     <div id="stick" role="group" aria-label="Move"><i></i></div>
