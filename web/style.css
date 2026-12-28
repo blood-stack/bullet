@@ -205,6 +205,30 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #pause:hover, #pause:focus-visible { background: transparent; filter: drop-shadow(0 0 14px #ff210070) brightness(1.08) }
 #pause:focus-visible { outline: 1px solid #ffb59f80; outline-offset: 4px }
 #pause img { display: block; width: 100%; height: auto; pointer-events: none }
+.credits {
+  margin: 0;
+  font: 500 clamp(14px,3.6vmin,15px)/1.65 system-ui;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+body > .credits {
+  position: absolute;
+  top: calc(max(10px,env(safe-area-inset-top)) + var(--brand-h));
+  left: calc(var(--left) - 6px);
+  pointer-events: none;
+}
+.credits a {
+  display: inline-block;
+  min-height: 24px;
+  pointer-events: auto;
+  font-weight: 800;
+  color: var(--bone);
+  text-decoration-color: #ff7056;
+  text-underline-offset: .2em;
+}
+.credits span { white-space: nowrap }
+.credits svg { width: 1.2em; height: 1.2em; vertical-align: -.22em; fill: currentColor; stroke: none }
+.credits a:hover, .credits a:focus-visible { color: #fff3ec; text-decoration-color: currentColor }
+body:has(dialog[open]) > .credits { display: none }
 #stats {
   position: fixed;
   top: calc(max(22px,env(safe-area-inset-top)) + 110px);
@@ -225,7 +249,7 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #stats:empty { display: none }
 #settings {
   width: min(360px,78vw);
-  max-height: 78dvh;
+  max-height: calc(100dvh - 72px);
   padding: 20px;
   background: linear-gradient(#0d0303fb,#070101fb);
   color: #ffd9c9;
@@ -238,7 +262,7 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   touch-action: pan-y;
 }
 #settings::backdrop { background: radial-gradient(#1a0202e0,#040000f5) }
-#settings .menu-head { margin: 0 0 10px }
+#settings .credits { margin: 4px 0 10px }
 #settings .brand-full {
   display: block;
   width: min(300px,100%);
@@ -280,6 +304,12 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   cursor: pointer;
 }
 #resume:hover, #restart:hover { background: #e2240f; box-shadow: 0 0 30px #ff210070 }
+@media (max-width: 440px) {
+  body > .credits span { display: block }
+}
+@media (max-height: 360px) {
+  :root { --brand-w: 180px }
+}
 @media (max-width: 360px) {
   :root { --brand-w: 132px }
 }
@@ -288,12 +318,12 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   #scope { width: 70px; height: 70px; bottom: calc(var(--bottom) + 166px) }
 }
 @media (max-height: 640px) {
-  #settings .brand-full { width: 110px; margin-bottom: 8px }
+  #settings .menu-head { display: flex; align-items: center; gap: 10px }
+  #settings .brand-full { width: min(38%,110px); margin: 0 }
 }
-@media (min-width: 660px) and (max-height: 540px) {
+@media (min-width: 560px) and (max-height: 540px) {
   #settings[open] { display: grid; width: min(84vw,720px); grid-template-columns: 1fr 1fr; column-gap: 26px }
-  #settings .menu-head { display: flex; align-items: center; gap: 14px; margin: 0 }
-  #settings .brand-full { width: 110px; margin: 0 }
+  #settings .credits { grid-area: 4 / 2; margin: 4px 0 8px }
   #settings h2 { grid-area: 1 / 2; align-self: center; margin: 0 }
   #settings label { grid-column: 1 }
   #settings h2 + label { grid-area: 2 / 2 }

@@ -65,6 +65,20 @@ test('favicon, app icons and manifest resolve from the game subpath',()=>{
   assert.equal(png.readUInt32BE(20),180,'apple-touch-icon.png height')
 })
 
+test('game credits link the GitHub organization and creator without replacing the game',()=>{
+  const html = readFileSync('web/index.html','utf8')
+  const credits = html.match(/<p class="credits">([\s\S]*?)<\/p>/)?.[1]
+  assert.ok(credits,'visible game credits')
+  assert.equal(credits.replace(/<[^>]+>/g,' ').trim().replace(/\s+/g,' '),'Part of bloodstack by Kevin Mok')
+  const links = [...credits.matchAll(/<a href="([^"]+)"[^>]*target="_blank"[^>]*>([\s\S]*?)<\/a>/g)]
+  assert.deepEqual(links.map(([,url,name])=>[name.replace(/<[^>]+>/g,'').trim(),url]),[
+    ['bloodstack','https://github.com/blood-stack'],
+    ['Kevin Mok','https://kevin-mok.com/']
+  ])
+  assert.match(links[0][0],/aria-label="bloodstack[^"]*GitHub organization"/)
+  assert.match(links[0][2],/<svg aria-hidden="true"/)
+})
+
 test('link previews declare the public Bullet artwork without running JavaScript',()=>{
   const head = readFileSync('web/index.html','utf8').split('</head>')[0]
   for (const tag of ['property="og:image"', 'name="twitter:image"']) {

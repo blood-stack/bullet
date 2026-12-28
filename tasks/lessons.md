@@ -9,3 +9,4 @@
 - Assert the kill count at victory. Reaching the dialog eventually can hide extra groups spawning after the intended last kill.
 - Measure aim angles in the benchmark input hook. Rendered view components include projection and interpolation.
 - Test aim assistance with a nearby head and distant ground on the same ray. Floor contacts belong to the fired trace, since a floor behind the target must leave aim assistance intact.
+- For credit link checks, trace input from navigation and compare shot serial, phase and target count before and after each tab switch.

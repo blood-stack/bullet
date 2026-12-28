@@ -49,8 +49,9 @@ The 2026-12-28 sheet [logo-set.png](../assets/logo-set.png) and the Astra high [
 | `web/icon-maskable.svg` | Full-bleed maskable icon inside the 409.6 px safe circle |
 | `web/apple-touch-icon.png` | 180 px opaque iOS icon, 70 percent artwork inside the plate |
 | `web/logo.svg` | Textured wordmark for the top-left Settings button and the pause menu |
+| `web/index.html` | Inline [GitHub mark from Simple Icons](https://github.com/simple-icons/simple-icons/blob/develop/icons/github.svg) ([CC0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md)) for the Blood Stack organization link |
 
-The top-left BULLET wordmark is the Settings button on the game screen; on short screens the pause menu shows the same lockup scaled to 110 px. The larger SVG set keeps the whole game under the 1 MB gzip guard, so the raster size ladder is not shipped. Browsers that need a raster app icon use the 180 px Apple touch PNG.
+The top-left BULLET wordmark opens Settings. On short screens the menu shows the same wordmark at up to 110 px wide. The larger SVG set keeps the whole game under the 1 MB gzip guard, so the raster size ladder is not shipped. Browsers that need a raster app icon use the 180 px Apple touch PNG.
 
 The wordmark letterforms are outlines from [Anton](https://github.com/googlefonts/AntonFont), licensed under the [SIL Open Font License 1.1](anton-ofl.txt). The outlines are baked into the SVG, so the game loads no font at runtime and makes no third-party asset request.
 

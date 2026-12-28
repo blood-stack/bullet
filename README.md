@@ -2,6 +2,8 @@
 
 [Play Bullet in your browser](https://bloodstack.dev/bullet/) · Defend a rooftop and follow each lethal shot in slow motion.
 
+Part of [bloodstack](https://github.com/blood-stack) by [Kevin Mok](https://kevin-mok.com/).
+
 Five infected are closing in. Your rifle never runs dry, and every shot draws the survivors closer.
 
 ![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)

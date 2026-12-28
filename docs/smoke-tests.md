@@ -5,6 +5,7 @@ Open the game in Google Chrome with acceleration enabled. Check the opening, pla
 | Action | Expected |
 |---|---|
 | Run the preview check described in the README. | The game declares an absolute image URL and the public PNG matches the tracked artwork. |
+| On desktop and phone, follow each credit below BULLET. Press Escape or tap BULLET and try the links again in Settings. Resume. | The bloodstack name and GitHub mark share a link to the blood-stack organization. Kevin Mok opens his portfolio. Each opens a new tab without firing or resetting the game. Credits leave the controls clear. |
 | Zoom, move and fire before touching the speaker. Press Escape, enable Sound, resume, zoom and fire again. Mute and reload. | Wind starts only after enabling sound. Zoom adds no hiss. A lethal shot has one heavy impact. Muting stops all sounds. Reload starts muted. |
 | Press Escape mid-shot or tap the BULLET wordmark at the top left. Try movement and reload. Confirm the FPS and resolution readout is already visible, then toggle camera coordinates and resume. | The camera freezes and the pointer releases. The shot continues on resume. The FPS, resolution and dark-red debug readout appears without opening Settings first. XYZ appears when enabled. |
 | Start with fresh storage, check the 150% default, then set sensitivity to 50% and volume to zero. Enable sound, resume, then reload. | A 100-pixel swipe or mouse movement turns 1.4 degrees unscoped. Wind and shots stay silent. Both slider values survive reload. |

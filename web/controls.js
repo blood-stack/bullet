@@ -14,6 +14,7 @@ export function bindControls(canvas,restart) {
   const victory = byId('victory')
   const quality = byId('quality')
   const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
+  menu.querySelector('.menu-head').after(document.querySelector('.credits').cloneNode(true))
   const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
   for (const toggle of [fps,position]) {
     const key = 'bullet.'+toggle.id
