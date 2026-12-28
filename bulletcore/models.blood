@@ -1,11 +1,313 @@
 namespace bulletcore
 
+priv const MUSCLE: u32 = 0x781213
+priv const SINEW: u32 = 0xb1422c
+priv const CHAR: u32 = 0x251114
+priv const BONE: u32 = 0xba9573
+priv const HORN: u32 = 0x412922
+priv const STEEL: u32 = 0x494747
+priv const SLATE: u32 = 0x2a282a
+priv const BLACK: u32 = 0x111012
+priv const GOLD: u32 = 0xd78a43
+
+fn block(mut m: Mesh,x: f32,y: f32,z: f32,w: f32,h: f32,d: f32,color: u32,mat: i32) {
+    part(mut m,0,x,y,z,w,h,d,0.0,0.0,0.0,color,mat)
+}
+
+priv fn skull(mut m: Mesh, near: bool) {
+    let sphere = if near { 7i32 } else { 5i32 }
+    part(mut m,sphere,0.0,0.12,-0.06,1.29,1.15,1.27,-0.13,0.0,0.0,CHAR,5)
+    part(mut m,sphere,0.0,0.26,0.23,1.05,0.83,0.83,0.0,0.0,0.0,MUSCLE,5)
+    part(mut m,sphere,0.0,-0.278,0.39,0.83,0.5,0.49,0.0,0.0,0.0,0x1e0915,5)
+    for s in [-1.0f32,1.0] {
+        part(mut m,sphere,s*0.246,0.061,0.521,0.5,0.30,0.24,0.0,s*0.36,s*0.29,0x160c16,5)
+        part(mut m,sphere,s*0.242,0.05,0.614,0.31,0.118,0.137,0.0,s*0.35,s*0.30,0xff6e12,3)
+        part(mut m,sphere,s*0.261,0.222,0.538,0.69,0.225,0.28,-0.3,s*0.33,s*0.41,HORN,6)
+        part(mut m,sphere,s*0.438,-0.10,0.379,0.26,0.55,0.42,0.35,s*0.47,-s*0.44,MUSCLE,5)
+        if !near {
+            part(mut m,6,s*0.71,0.74,-0.05,0.43,1.26,0.46,-0.2,0.0,-s*0.43,HORN,6)
+            part(mut m,6,s*0.26,-0.293,0.61,0.14,0.29,0.14,3.14159,0.0,0.0,BONE,6)
+            continue
+        }
+        part(mut m,1,s*0.222,0.049,0.676,0.074,0.093,0.036,0.0,s*0.33,s*0.10,0xffdf71,3)
+        part(mut m,1,s*0.238,0.045,0.692,0.014,0.085,0.012,0.0,0.0,0.0,0x2b0713,0)
+        part(mut m,1,s*0.271,-0.035,0.591,0.38,0.053,0.11,0.0,s*0.46,s*0.28,SINEW,5)
+        part(mut m,1,s*0.186,0.174,0.651,0.36,0.087,0.091,0.0,s*0.40,s*0.43,BONE,6)
+        part(mut m,1,s*0.40,-0.065,0.508,0.215,0.45,0.195,0.0,s*0.24,-s*0.83,HORN,6)
+        part(mut m,3,s*0.63,0.01,0.065,0.26,0.64,0.25,-0.44,0.0,-s*0.98,HORN,6)
+        part(mut m,3,s*0.49,-0.196,0.44,0.135,0.385,0.18,2.71,0.0,s*0.27,BONE,6)
+        for j in 0..5 {
+            let f = j.to_f32()
+            part(mut m,1,s*(0.09+0.081*f),0.416,0.52-0.034*f,0.122,0.59-0.04*f,0.15,
+                0.49,0.0,-s*(0.14+0.09*f),if j%2 == 0 { CHAR } else { MUSCLE },5)
+            part(mut m,1,s*(0.384+0.041*f),-0.195,0.48-0.069*f,0.056,0.467,0.06,
+                -0.41,0.0,-s*0.23,if j%2 == 0 { SINEW } else { MUSCLE },5)
+        }
+        part(mut m,1,s*0.148,-0.144,0.608,0.364,0.161,0.202,0.0,s*0.4,-s*0.22,0x842233,5)
+        part(mut m,1,s*0.065,-0.088,0.714,0.059,0.119,0.056,0.0,0.0,s*0.33,0x1f0d17,5)
+        for j in 0..6 {
+            let f = j.to_f32()
+            let fang = if j == 3 { 0.163f32 } else { 0.0f32 }
+            part(mut m,3,s*(0.035+0.064*f),-0.225-0.006*f-fang*0.35,0.68-0.006*f*f,
+                0.082,0.143+fang,0.096,3.0,s*0.09,-s*0.14,BONE,6)
+        }
+    }
+    if near {
+        part(mut m,1,0.0,0.075,0.625,0.186,0.478,0.171,-0.32,0.0,0.0,HORN,6)
+        part(mut m,3,0.0,0.51,0.47,0.207,0.544,0.187,-0.6,0.0,0.0,BONE,6)
+        for j in 0..4 {
+            let f = j.to_f32()
+            part(mut m,1,0.0,0.312+f*0.052,0.636-f*0.029,0.077-f*0.009,0.029,0.046,0.0,0.0,0.0,0xff391c,3)
+        }
+    }
+}
+
+priv fn crown(mut m: Mesh) {
+    for s in [-1.0f32,1.0] {
+        part(mut m,1,s*0.488,0.399,0.0,0.51,0.548,0.566,0.0,0.0,-s*0.62,CHAR,6)
+        // The ridge follows the horn as it curls back over the crown.
+        for j in 0..11 {
+            let u = j.to_f32()/10.0
+            let a = 0.94-1.45*u
+            let r = (0.45-0.32*u)
+            let x = s*(0.49+0.61*(std.f32.cos(a)-0.59))
+            let y = 0.36+0.61*(0.808-std.f32.sin(a))
+            let z = -0.19*std.f32.sin(3.14*u)
+            part(mut m,4,x,y,z,r,0.196,r,-0.59+1.18*u,0.0,-s*a,if j < 6 { HORN } else { BONE },6)
+            part(mut m,2,x,y,z,r*1.035,0.028,r*1.035,-0.59+1.18*u,0.0,-s*a,CHAR,6)
+        }
+        part(mut m,3,s*0.561,1.259,0.068,0.151,0.328,0.151,0.42,0.0,s*0.67,BONE,6)
+        part(mut m,3,s*0.33,0.757,-0.206,0.28,0.73,0.34,-0.42,0.0,-s*0.19,HORN,6)
+    }
+}
+
+priv fn mandible(mut m: Mesh, near: bool) {
+    let sphere = if near { 1i32 } else { 5i32 }
+    part(mut m,sphere,0.0,-0.494,0.347,0.783,0.335,0.61,0.2,0.0,0.0,CHAR,5)
+    if !near { return }
+    part(mut m,7,0.0,-0.413,0.456,0.524,0.121,0.399,0.14,0.0,0.0,0xb62642,5)
+    for s in [-1.0f32,1.0] {
+        part(mut m,1,s*0.365,-0.31,0.191,0.238,0.647,0.27,-0.82,0.0,-s*0.2,HORN,6)
+        part(mut m,1,s*0.112,-0.523,0.564,0.278,0.348,0.231,-0.07,0.0,-s*0.55,HORN,6)
+        part(mut m,3,s*0.367,-0.37,0.493,0.139,0.414,0.161,0.43,0.0,-s*0.22,BONE,6)
+        for j in 0..5 {
+            let f = j.to_f32()
+            part(mut m,3,s*(0.033+0.064*f),-0.389,0.651-0.005*f*f,
+                0.076,0.127+0.014*f,0.087,0.03,0.0,s*0.15,BONE,6)
+        }
+    }
+}
+
+priv fn trunk(mut m: Mesh, near: bool) {
+    let sphere = if near { 1i32 } else { 5i32 }
+    part(mut m,sphere,0.0,0.27,-0.11,2.13,2.19,1.32,-0.16,0.0,0.0,CHAR,5)
+    part(mut m,sphere,0.0,-0.862,-0.055,1.54,1.07,1.13,0.0,0.0,0.0,SLATE,4)
+    part(mut m,sphere,0.0,1.14,-0.085,0.88,1.22,0.91,0.1,0.0,0.0,MUSCLE,5)
+    for s in [-1.0f32,1.0] {
+        part(mut m,sphere,s*0.537,0.49,0.355,1.14,0.71,0.64,-0.18,s*0.21,s*0.18,MUSCLE,5)
+        part(mut m,sphere,s*0.54,0.919,-0.14,1.36,0.6,1.07,0.0,0.0,-s*0.34,CHAR,5)
+        part(mut m,3,s*0.923,1.226,-0.34,0.32,0.957,0.36,-0.38,0.0,-s*0.57,HORN,6)
+        for j in 0..3 {
+            let f = j.to_f32()
+            part(mut m,sphere,s*0.224,0.044-f*0.312,0.418-f*0.028,0.459,0.327,0.398,0.0,0.0,s*0.19,MUSCLE,5)
+        }
+        if near {
+            for j in 0..6 {
+                let f = j.to_f32()
+                part(mut m,1,s*(0.771-f*0.063),0.295-f*0.175,0.393,0.559,0.121,0.197,0.0,s*0.54,s*0.546,HORN,6)
+                part(mut m,1,s*0.49,0.315+f*0.078,0.64-0.016*(f-2.0)*(f-2.0),0.74,0.05,0.06,
+                    0.0,s*0.219,s*(0.043*f),if j%3 == 0 { SINEW } else { 0x82212b },5)
+                part(mut m,1,s*(0.109+f*0.045),1.129,0.345-f*0.021,0.087,0.84,0.091,
+                    0.05,0.0,s*0.258,if j%2 == 0 { MUSCLE } else { SINEW },5)
+            }
+            block(mut m,s*0.52,-0.794,0.39,0.253,0.36,0.226,BLACK,4)
+        }
+    }
+    part(mut m,2,0.0,-0.807,-0.02,1.568,0.241,1.194,0.0,0.0,0.0,BLACK,9)
+    block(mut m,0.0,-0.8,0.567,0.34,0.254,0.08,STEEL,4)
+    block(mut m,0.0,-0.801,0.612,0.19,0.046,0.016,0xff4b19,3)
+}
+
+priv fn limb(mut m: Mesh, joint: i32, near: bool) {
+    let s = if joint == 3 || joint == 5 { -1.0f32 } else { 1.0f32 }
+    let k = if near { 1i32 } else { 5i32 }
+    if joint <= 4 {
+        part(mut m,k,0.0,-0.464,0.0,0.658,1.259,0.707,0.04,0.0,0.0,MUSCLE,5)
+        part(mut m,k,0.0,-1.415,0.217,0.587,1.211,0.636,-0.47,0.0,0.0,CHAR,5)
+        part(mut m,k,0.0,-1.998,0.537,0.49,0.567,0.471,-0.46,0.0,0.0,MUSCLE,5)
+        part(mut m,k,s*0.065,0.024,0.0,0.978,0.836,1.097,0.0,0.0,-s*0.36,SLATE,4)
+        for j in 0..3 {
+            let f = j.to_f32()
+            part(mut m,3,s*(0.198+0.227*f),0.427-0.145*f,0.0,0.232,0.561,0.234,0.0,0.0,-s*(0.38+0.435*f),BONE,6)
+        }
+        if near {
+            part(mut m,1,s*0.104,0.13,0.004,0.961,0.774,1.14,0.0,0.0,-s*0.34,STEEL,4)
+            for j in 0..4 {
+                let f = j.to_f32()
+                part(mut m,1,s*(0.12*f-0.18),-1.42,0.462,0.08,0.936,0.13,-0.46,0.0,0.0,MUSCLE,5)
+                part(mut m,3,s*(0.126*f-0.19),-2.262,0.622,0.153,0.486,0.169,3.29,0.0,0.0,BONE,6)
+            }
+        }
+    } else {
+        part(mut m,k,0.0,-0.51,0.126,0.742,1.464,0.814,-0.19,0.0,0.0,MUSCLE,5)
+        part(mut m,k,0.0,-1.449,0.081,0.585,1.284,0.611,0.24,0.0,0.0,SLATE,4)
+        part(mut m,k,0.0,-1.014,0.46,0.57,0.589,0.341,0.0,0.0,0.0,HORN,6)
+        part(mut m,k,0.0,-1.929,0.166,0.699,0.462,1.101,0.0,0.0,0.0,CHAR,9)
+        if near {
+            for j in 0..3 {
+                part(mut m,3,s*(j.to_f32()-1.0)*0.19,-1.99,0.639,0.19,0.48,0.19,1.73,0.0,0.0,BONE,6)
+                part(mut m,2,0.0,-1.635+j.to_f32()*0.135,0.058,0.618,0.064,0.651,0.24,0.0,0.0,BLACK,4)
+            }
+        }
+    }
+}
+
+// Axial machining runs along the bore, with the muzzle toward negative Z.
+priv fn lathe(mut m: Mesh,y: f32,z: f32,dia: f32,length: f32,color: u32,mat: i32) {
+    part(mut m,2,0.0,y,z,dia,length,dia,-1.570796,0.0,0.0,color,mat)
+}
+
+priv fn projectile(mut m: Mesh) {
+    lathe(mut m,0.0,0.067,0.108,0.213,0xb67431,8)
+    lathe(mut m,0.0,0.174,0.097,0.012,0x9c5333,8)
+    lathe(mut m,0.0,0.179,0.057,0.002,0xffac57,8)
+    part(mut m,8,0.0,0.0,-0.10975,0.108,0.1405,0.108,-1.570796,0.0,0.0,0xc97636,8)
+    lathe(mut m,0.0,-0.038,0.1084,0.003,0x77421e,8)
+    for i in 0..4 {
+        lathe(mut m,0.0,0.102+i.to_f32()*0.016,0.11,0.005,0x673526,8)
+    }
+    for i in 0..8 {
+        let a = i.to_f32()*0.785398
+        part(mut m,1,0.054*std.f32.cos(a),0.054*std.f32.sin(a),0.031,0.002,0.004,0.087,
+            0.0,0.0,a,0x8f521a,8)
+    }
+}
+
+priv fn optic(mut m: Mesh) {
+    lathe(mut m,0.105,-0.195,0.071,0.404,SLATE,4)
+    part(mut m,4,0.0,0.105,-0.398,0.143,0.135,0.143,1.570796,0.0,0.0,STEEL,4)
+    lathe(mut m,0.105,-0.495,0.145,0.084,SLATE,4)
+    lathe(mut m,0.105,-0.531,0.15,0.009,BLACK,4)
+    lathe(mut m,0.105,-0.041,0.111,0.158,STEEL,4)
+    lathe(mut m,0.105,-0.049,0.117,0.064,BLACK,9)
+    lathe(mut m,0.105,0.013,0.116,0.027,SLATE,4)
+    lathe(mut m,0.105,0.031,0.117,0.005,GOLD,8)
+    lathe(mut m,0.105,0.043,0.123,0.019,BLACK,4)
+    lathe(mut m,0.105,0.053,0.108,0.003,STEEL,4)
+    lathe(mut m,0.105,0.055,0.102,0.003,BLACK,9)
+    part(mut m,7,0.0,0.105,0.056,0.092,0.092,0.018,0.0,0.0,0.0,0x4e0b07,7)
+    for j in 0..48 {
+        let a = j.to_f32()*0.1308997
+        let c = std.f32.cos(a)
+        let s = std.f32.sin(a)
+        part(mut m,0,c*0.059,0.105+s*0.059,-0.05,0.006,0.004,0.061,0.0,0.0,a,SLATE,4)
+        part(mut m,0,c*0.056,0.105+s*0.056,0.0528,if j%4 == 0 { 0.007 } else { 0.003 },
+            0.0013,0.001,0.0,0.0,a,if j%4 == 0 { GOLD } else { 0xceae85 },0)
+        part(mut m,0,c*0.042,0.184,-0.202+s*0.042,0.004,0.028,0.003,0.0,-a,0.0,STEEL,4)
+    }
+    part(mut m,2,0.0,0.143,-0.202,0.073,0.081,0.073,0.0,0.0,0.0,SLATE,4)
+    part(mut m,2,0.0,0.181,-0.202,0.084,0.037,0.084,0.0,0.0,0.0,BLACK,4)
+    part(mut m,2,0.0,0.166,-0.202,0.085,0.004,0.085,0.0,0.0,0.0,GOLD,8)
+    block(mut m,0.0,0.149,-0.165,0.003,0.024,0.003,0xff360d,3)
+    for s in [-1.0f32,1.0] {
+        part(mut m,2,s*0.054,0.105,-0.202,0.071,0.064,0.071,0.0,0.0,1.570796,SLATE,4)
+        part(mut m,2,s*0.079,0.105,-0.202,0.077,0.018,0.077,0.0,0.0,1.570796,BLACK,4)
+    }
+    for z in [-0.143f32,-0.301] {
+        lathe(mut m,0.105,z,0.092,0.035,BLACK,4)
+        block(mut m,0.0,0.068,z,0.077,0.05,0.041,STEEL,4)
+        for s in [-1.0f32,1.0] {
+            block(mut m,s*0.044,0.107,z,0.028,0.019,0.036,STEEL,4)
+            part(mut m,2,s*0.051,0.119,z,0.012,0.007,0.012,0.0,0.0,0.0,BLACK,4)
+        }
+    }
+}
+
+priv fn weapon_mesh(mut m: Mesh) {
+    lathe(mut m,0.0,-0.519,0.057,1.087,STEEL,4)
+    lathe(mut m,0.0,-0.977,0.09,0.174,SLATE,4)
+    for i in 0..5 { lathe(mut m,0.0,-0.92-i.to_f32()*0.027,0.094,0.01,BLACK,4) }
+    block(mut m,0.0,-0.022,-0.278,0.118,0.121,0.771,SLATE,4)
+    block(mut m,0.0,-0.039,0.137,0.103,0.127,0.227,BLACK,9)
+    block(mut m,0.0,0.036,-0.319,0.082,0.018,0.696,BLACK,4)
+    block(mut m,0.0,-0.119,-0.251,0.091,0.153,0.144,BLACK,4)
+    for i in 0..32 {
+        block(mut m,0.0,0.048,0.022-i.to_f32()*0.021,0.088,0.01,0.012,STEEL,4)
+    }
+    for s in [-1.0f32,1.0] {
+        part(mut m,0,s*0.05,0.026,-0.296,0.024,0.036,0.727,0.0,0.0,s*0.59,STEEL,4)
+        block(mut m,s*0.06,-0.008,-0.485,0.014,0.05,0.343,BLACK,4)
+        for j in 0..8 {
+            part(mut m,0,s*0.068,-0.004,-0.344-j.to_f32()*0.04,0.009,0.042,0.018,0.41,0.0,0.0,STEEL,4)
+        }
+        for z in [0.064f32,-0.18,-0.291,-0.632] {
+            part(mut m,2,s*0.063,0.0,z,0.019,0.009,0.019,0.0,0.0,1.570796,BLACK,4)
+            part(mut m,2,s*0.068,0.0,z,0.009,0.003,0.009,0.0,0.0,1.570796,STEEL,4)
+        }
+        block(mut m,s*0.061,0.009,-0.061,0.006,0.033,0.143,BLACK,4)
+        block(mut m,s*0.064,0.01,-0.071,0.004,0.019,0.094,STEEL,4)
+        block(mut m,s*0.055,0.025,0.026,0.011,0.005,0.063,0xff3d16,3)
+    }
+    optic(mut m)
+}
+
+priv fn gloves(mut m: Mesh) {
+    part(mut m,4,-0.162,-0.128,-0.248,0.18,0.426,0.169,-1.09,0.0,-0.45,SLATE,9)
+    part(mut m,1,-0.062,-0.075,-0.438,0.166,0.125,0.221,-0.22,0.0,0.7,BLACK,9)
+    part(mut m,1,-0.097,-0.004,-0.409,0.066,0.143,0.083,-0.67,0.0,-0.21,BLACK,9)
+    part(mut m,1,-0.099,0.018,-0.42,0.068,0.068,0.082,0.0,0.0,0.0,SLATE,9)
+    part(mut m,1,0.064,-0.105,0.027,0.138,0.166,0.152,-0.56,0.0,0.0,BLACK,9)
+    for i in 0..4 {
+        let z = -0.498+i.to_f32()*0.041
+        part(mut m,1,0.047,-0.064,z,0.059,0.113,0.049,0.0,0.0,-0.61,BLACK,9)
+        part(mut m,1,0.071,-0.021,z,0.042,0.076,0.043,0.0,0.0,0.24,SLATE,9)
+        part(mut m,1,-0.106,-0.059,z,0.066,0.081,0.039,0.0,0.0,0.32,STEEL,9)
+    }
+}
+
+priv fn fracture(mut m: Mesh) {
+    part(mut m,7,0.0,0.0,0.046,0.457,0.406,0.174,0.0,0.0,0.0,0x24010c,11)
+    for i in 0..19 {
+        let a = i.to_f32()*0.330694
+        let x = std.f32.cos(a)
+        let y = std.f32.sin(a)
+        let size = 0.062+((i*7)%13).to_f32()*0.012
+        part(mut m,1,x*(0.106+size*0.58),y*(0.102+size*0.55),0.077,0.153,size,0.163,-0.57,0.0,a-1.57,0x780504,11)
+        part(mut m,3,x*(0.089+size*0.66),y*(0.119+size*0.42),0.124,0.061,size,0.059,0.67,0.0,a-1.53,
+            if i%4 == 0 { BONE } else { 0xca1210 },if i%4 == 0 { 6 } else { 11 })
+    }
+}
+
 pub fn geometry(mut m: Mesh, group: i32) {
-    if group == 0 { part(mut m, 0, 0.0,-1.0,0.0, 200.0,2.0,500.0, 0.0,0.0,0.0, 0x445566,1) }
-}
-pub fn count(group: i32, v: View) -> i32 {
-    if group == 0 && v.alive >= 0 { 1 } else { 0 }
-}
-pub fn transform(group: i32, i: i32, v: View) -> [f32; 16] {
-    [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, group.to_f32(),i.to_f32(),v.time,1.0]
+    if group < 8 { city_mesh(mut m,group) }
+    else if group < 23 {
+        let joint = group%8
+        if joint == 0 { trunk(mut m,group < 16) }
+        else if joint == 1 { skull(mut m,group < 16) }
+        else if joint == 2 { mandible(mut m,group < 16) }
+        else if joint == 7 { crown(mut m) }
+        else { limb(mut m,joint,group < 16) }
+    }
+    else if group == 23 { block(mut m,0.0,0.009,0.0,4.63,0.009,3.19,0x1c1021,10) }
+    else if group == 24 { projectile(mut m) }
+    else if group == 25 { part(mut m,5,0.0,0.0,0.0,0.031,0.092,0.031,0.0,0.0,0.0,0x980609,11) }
+    else if group == 26 {
+        part(mut m,6,0.0,0.0,0.0,0.088,0.146,0.069,0.0,0.0,0.0,BONE,6)
+        part(mut m,5,0.0,-0.048,0.0,0.108,0.085,0.096,0.0,0.0,0.0,MUSCLE,11)
+    }
+    else if group == 27 { fracture(mut m) }
+    else if group == 28 { weapon_mesh(mut m) }
+    else if group == 29 {
+        lathe(mut m,0.0,0.031,0.084,0.148,STEEL,4)
+        lathe(mut m,0.0,0.108,0.072,0.011,BLACK,4)
+        lathe(mut m,0.0,0.115,0.038,0.009,GOLD,8)
+        part(mut m,2,0.089,-0.021,0.054,0.019,0.13,0.019,0.0,0.0,1.305,STEEL,4)
+        part(mut m,1,0.148,-0.037,0.054,0.049,0.048,0.055,0.0,0.0,0.0,BLACK,4)
+    }
+    else if group == 30 {
+        lathe(mut m,0.0,0.0,0.023,0.085,GOLD,8)
+        lathe(mut m,0.0,0.045,0.025,0.005,GOLD,8)
+        lathe(mut m,0.0,-0.043,0.019,0.002,BLACK,4)
+    }
+    else if group == 31 { gloves(mut m) }
 }

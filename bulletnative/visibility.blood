@@ -52,6 +52,6 @@ fn rain(v: bulletcore.View, f: Frustum, i: i32) -> [f32;16] {
     let age = ((i*191)%997).to_f32()*0.001 + (v.clock+v.time)*speed/(2.0*half+1.0)
     let y = (0.5 - (age-std.f32.floor(age)))*(2.0*half+1.0)
     let p = f.eye.add(f.forward.scale(d)).add(f.right.scale(x*f.width*d)).add(f.up.scale(y))
-    let w = half*0.18
-    [w,0.0,0.0,0.0, 0.0,w*0.39,0.0,0.0, 0.0,0.0,w,0.0, p.x,p.y,p.z,1.0]
+    let w = half*0.36
+    [w,0.0,0.0,0.0, 0.0,w*0.16,0.0,0.0, 0.0,0.0,w,0.0, p.x,p.y,p.z,1.0]
 }

@@ -1,0 +1,5 @@
+# Bullet checks
+
+- Blood checks private function names across the package. Run the combined workspace checks before accepting independent mesh and simulation work.
+- Start each touch viewport with a fresh controller. Resetting the world alone leaves the scope toggle active.
+- Keep focus and visibility evidence with frame times. A background interval can appear as a sudden drop to one callback a second even at minimum resolution.

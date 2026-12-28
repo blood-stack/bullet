@@ -19,7 +19,7 @@ Use the actual simulation and renderer for the opening. Any interaction skips it
 
 ### Art direction
 
-- Rain-soaked industrial megacity at night. Cyan signage, crimson emergency lights, wet concrete, atmospheric depth and distant skyscrapers.
+- Rain-soaked industrial megacity at night. The updated art direction is a dark blood-red industrial arena. Use charcoal silhouettes, scarlet emergency lights, wet concrete, atmospheric depth and a furnace glow behind the distant skyscrapers. Keep the demons dark crimson, with hot eyes and dark horns.
 - Original demonic zombies with exposed muscle, horns, luminous eyes, articulated jaws and distinct silhouettes.
 - Detailed first-person bolt-action rifle with machined metal, scope reflections, mechanical movement and gloved hands.
 - Concentrate geometry and lighting detail where the camera gets closest. The rifle, creatures and bullet impacts receive the highest priority.
@@ -167,11 +167,12 @@ User additions apply throughout. Serve the full playable game at bloodstack.dev/
 
 - [x] Empty starting folder, no existing files, Git metadata or upstream. Initialize main and save this specification and the prompt together.
 - [x] Pin the toolchain, bootstrap with serve-web --init, commit the shared boundary, fixtures and RED checks before starting workers.
-- [ ] Run worker checks in isolated worktrees. Integrate core simulation, scene geometry and WebGL, review each diff and test again.
+- [x] Run worker checks in isolated worktrees. Integrate core simulation, scene geometry and WebGL, review each diff and test again.
 - [x] Compare native and Wasm over 30,000 ticks. Check drop, moving targets, cover, cycling, assistance and playback.
-- [ ] Test desktop, 360×800, 390×844, 430×932 and landscape with concurrent fingers. Capture projectile, impact, roaming and scope.
+- [x] Test desktop, 360×800, 390×844, 430×932 and landscape with concurrent fingers. Capture projectile, impact, roaming and scope.
 - [ ] Log three foreground 60 s runs covering repeated hits, frame time, hardware, drawing buffer and quality. Check compressed transfer.
-- [ ] Verify tailnet HTTP response and physical mobile use separately.
+- [x] Verify tailnet HTTP response.
+- [ ] Verify physical mobile use. The connected device list was empty.
 - [ ] Run Blood check, lint, release tests, Wasm and browser regression checks. Verify the public path and asset bytes.
 
 Exclude multiplayer, progression, inventory, campaigns, death and onboarding. The usability goal is a first-time player landing a cinematic headshot in five seconds.
@@ -255,3 +256,6 @@ Aim assistance must respect solid geometry and close-range parallax. Slow device
 View.eye and View.look are world points. Phase 0 is gameplay, 1 the free opening, 2 a lethal shot and 3 the finish. Time is sequence seconds, clock is world seconds. Impact is seconds since contact or -1. Bolt and reload are normalized progress, zero when idle. Recoil is intensity and walk is a phase. Aim delta is consumed once. Opening uses one of the eight actor slots during playback, then restores all eight. Actor stride is a gait angle. Keep the visible victim through the impact.
 3. **feat: integrate replay physics and the browser frame loop** — simulation 9400da0. Initial checks lacked visibility and frame helpers. The integrated blood check and blood test --release passed 12 tests. node tests/replay.mjs matched the 30,000-tick digest 207022868, opening, skip and assisted shot. The suite covers eight kills through reset, reloading, aimed torso, lead, obstruction, the 1.37 s trigger and shots near the roof lip. node --test tests/runtime.mjs tests/boot.mjs passed four checks after the missing modules were supplied. Audio starts with a gesture. The frustum uses the lens adjustment shared with the renderer. Chrome and payload measurements await the whole scene.
 4. **feat: integrate WebGL2 and pointer controls** — renderer 0047b43. Replaced missing import with a real instanced renderer, material shaders, passive HUD and independent controls. node --test tests/renderer.mjs tests/runtime.mjs tests/boot.mjs passed 5/5 in main. The worker also exercised a synthetic triangle, a resize, quality levels 0–4, tap toggle and simultaneous movement/aim/fire in Chrome. These fixtures do not establish actual game performance.
+5. **feat: integrate the crimson district and slow-motion impact scenes** — modelling 0763353. The first combined check exposed two package-private rifle functions. Renaming the constructor kept its caller and the simulation separate. See the [integration record](../docs/postmortem/2026-12-28-integration.md). The user replaced the initial blue lighting with a dark blood-red arena. The original roaming frame had only 19% of samples below luma 75. The original color test failed at tick 12. The revised opening, impact and roaming frames passed at 96%, 97% and 97%, with red dominant in each. Two model checks first reported zero samples on the curved tip and gate vent. Both passed with the revised geometry. The new rifle position clears the central enemy. The skyline and the optic share the eclipse colors.
+
+On the assembled build, blood check, 18 release tests and pnpm test passed. The latter verified 30,000 ticks, digest 207022868, six Node checks and 48,415 gzip bytes. The device preview bound 0.0.0.0 on a free port and returned HTTP 200 at the printed tailnet address. Chrome captured opening, bolt, roaming, impact and scope. An initial scope state leak between viewport tests reproduced as 1 instead of 0. Reloading each viewport and asserting the state during a swipe passed for 360×800, 390×844, 430×932 and 844×390. Headed Chrome on the GTX 1070 reported 763 ms to the first submitted frame, 550 ms playback to impact and 1200 ms to control. The separate fresh-context headless run reported 2271 ms, 550 ms and 1217 ms. These are local timings, not mobile-network timings.

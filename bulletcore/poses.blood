@@ -1,0 +1,145 @@
+namespace bulletcore
+
+fn pose(p: math.Vec3, r: math.Mat3, scale: math.Vec3) -> [f32;16] {
+    let x = r.x_axis.scale(scale.x)
+    let y = r.y_axis.scale(scale.y)
+    let z = r.z_axis.scale(scale.z)
+    [x.x,x.y,x.z,0.0, y.x,y.y,y.z,0.0, z.x,z.y,z.z,0.0, p.x,p.y,p.z,1.0]
+}
+
+fn unit() -> math.Vec3 { math.Vec3.new(1.0,1.0,1.0) }
+
+priv fn cinematic(v: View) -> bool { v.phase == 1 || v.phase == 2 }
+
+priv fn draws(group: i32, v: View, id: i32) -> bool {
+    let a = v.actors[id.to_u64()]
+    let hero = cinematic(v) && id == v.victim
+    if !a.alive && !hero { return false }
+    if group == 23 { return true }
+    let distance = math.Vec3.new(a.x,5.0,a.z).sub(v.eye).length_sq()
+    let close = hero || v.scope > 0.3 || distance < 2400.0
+    (group < 16) == close
+}
+
+pub fn count(group: i32, v: View) -> i32 {
+    if group < 8 { return city_count(group) }
+    if group < 24 {
+        let n = 0i32
+        for id in 0i32..8i32 { if draws(group,v,id) { n += 1 } }
+        return n
+    }
+    if group < 28 {
+        if !cinematic(v) { return 0 }
+        if group == 24 { return if v.impact < 0.0 { 1 } else { 0 } }
+        if v.impact < 0.0 { return 0 }
+        if group == 27 { return 1 }
+        let n = if group == 25 { 236i32 } else { 44i32 }
+        return if v.quality > 0 { n/2 } else { n }
+    }
+    if v.phase != 0 || v.scope > 0.78 { return 0 }
+    if group == 30 && (v.bolt < 0.33 || v.bolt > 0.91) { return 0 }
+    1
+}
+
+priv fn creature_pose(group: i32, index: i32, v: View) -> [f32;16] {
+    let id = 0i32
+    let n = index
+    while id < 7 {
+        if draws(group,v,id) {
+            if n == 0 { break }
+            n -= 1
+        }
+        id += 1
+    }
+    let a = v.actors[id.to_u64()]
+    let root = math.Vec3.new(a.x,0.0,a.z)
+    let turn = math.Mat3.from_rotation_y(a.yaw)
+    if group == 23 { return pose(root,turn,unit()) }
+    let joint = group%8
+    let side = if joint == 3 || joint == 5 { -1.0f32 } else { 1.0f32 }
+    let gait = std.f32.sin(a.stride)*side
+    let strain = std.f32.sin(v.clock*3.5 + id.to_f32())
+    let blow = if cinematic(v) && v.victim == id && v.impact > 0.0 {
+        v.impact/(v.impact+0.1)
+    } else { 0.0f32 }
+    let pivot = math.Vec3.new(0.0,3.25,0.0)
+    let angle = -0.08*blow
+    let roll = 0.024*strain
+    let scale = unit()
+    if joint == 1 || joint == 2 || joint == 7 {
+        pivot = math.Vec3.new(0.0,5.0,0.0)
+        angle = -0.11*blow
+        roll = 0.036*strain
+        if joint == 2 { angle += 0.095*strain + 0.24*blow }
+        if joint == 7 {
+            scale = math.Vec3.new(1.0+0.056*id.to_f32(),1.0-0.17*(id%4).to_f32(),1.0)
+            angle -= 0.15*(id%3).to_f32()
+        }
+    } else if joint == 3 || joint == 4 {
+        pivot = math.Vec3.new(side*1.08,3.98,-0.08)
+        angle = -0.2 + gait*0.42 - blow*0.33 - 0.08*(id%3).to_f32()
+        roll = side*(0.15 + 0.04*strain)
+    } else if joint >= 5 {
+        pivot = math.Vec3.new(side*0.43,2.11,0.0)
+        angle = -gait*0.36
+        roll = side*0.07
+    }
+    let r = turn.mul(math.Mat3.from_rotation_z(roll)).mul(math.Mat3.from_rotation_x(angle))
+    pose(root.add(turn.mul_vec3(pivot)),r,scale)
+}
+
+priv fn weapon_pose(group: i32, v: View) -> [f32;16] {
+    let width = if v.aspect < 1.0 { v.aspect } else { 1.0f32 }
+    let load = std.f32.sin(v.reload*3.141593)
+    let bounce = std.f32.sin(v.walk*2.0)
+    let p = math.Vec3.new((0.187*width-0.069*(1.0-width))*(1.0-v.scope)+0.006*std.f32.sin(v.walk),
+        -0.249 + 0.004*bounce - 0.085*load + v.scope*0.112, -0.50-0.27*(1.0-width)+0.052*v.recoil)
+    let r = math.Mat3.from_rotation_z(0.47*load-0.034)
+        .mul(math.Mat3.from_rotation_y(0.163*width*(1.0-v.scope)))
+        .mul(math.Mat3.from_rotation_x(0.052+0.126*v.recoil-0.18*load))
+    if group == 29 {
+        let lift = std.f32.sin(v.bolt*3.141593)
+        p = p.add(r.mul_vec3(math.Vec3.new(0.0,0.0,0.114*lift*lift)))
+        r = r.mul(math.Mat3.from_rotation_z(1.10*lift))
+    }
+    if group == 30 {
+        let t = v.bolt-0.33
+        p = p.add(r.mul_vec3(math.Vec3.new(0.05+0.57*t*width,0.018+1.88*t-3.29*t*t,-0.083+0.36*t)))
+        r = r.mul(math.Mat3.from_rotation_x(t*21.0)).mul(math.Mat3.from_rotation_z(t*17.0))
+    }
+    pose(p,r,unit())
+}
+
+priv fn impact_pose(group: i32, i: i32, v: View) -> [f32;16] {
+    if group == 24 {
+        let back = v.direction.scale(-1.0)
+        let right = math.Vec3.Y.cross(back).normalize_or_zero()
+        let basis = math.Mat3 { x_axis: right, y_axis: back.cross(right), z_axis: back }
+        return pose(v.bullet,basis.mul(math.Mat3.from_rotation_z(v.time*47.0)),unit())
+    }
+    // An initial burst decelerates into suspended droplets while the lens closes in.
+    let t = v.impact/(0.042+v.impact) + v.impact*0.24
+    if group == 27 {
+        let r = if v.head { 0.77f32 } else { 1.0f32 }
+        let turn = math.Mat3.from_rotation_y(v.actors[v.victim.to_u64()].yaw)
+        return pose(v.hit,turn.mul(math.Mat3.from_rotation_z(t*0.21)),unit().scale(r*(0.5+0.57*t)))
+    }
+    let angle = i.to_f32()*2.399963 + v.shot.to_f32()
+    let seed = ((i*73+17)%101).to_f32()/101.0
+    let size = 0.27+0.97*seed
+    let speed = if v.head { 1.86f32 } else { 1.31f32 }
+    let radial = t*speed*(0.09+((i*37+31)%97).to_f32()/97.0)
+    let reach = if i%3 == 0 { -0.87f32 } else { seed*0.97 }
+    let p = v.hit.add(math.Vec3.new(std.f32.cos(angle)*radial,
+        std.f32.sin(angle)*radial+t*0.43-0.35*t*t,reach*t))
+    let spin = if group == 26 { t*angle } else { -1.570796f32 }
+    let r = math.Mat3.from_rotation_z(angle+spin).mul(math.Mat3.from_rotation_x(reach))
+    pose(p,r,math.Vec3.new(size,size*(0.36+1.8*seed),size))
+}
+
+pub fn transform(group: i32, i: i32, v: View) -> [f32;16] {
+    if group < 8 { return city_pose(group,i) }
+    if group < 24 { return creature_pose(group,i,v) }
+    if group < 28 { return impact_pose(group,i,v) }
+    weapon_pose(group,v)
+}

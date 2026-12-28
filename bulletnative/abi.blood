@@ -33,7 +33,7 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
             let first = m.indices.len()
             let start = m.vertices.len()
             if group < 32 { bulletcore.geometry(mut m, group) }
-            else { bulletcore.part(mut m,0,0.0,0.0,0.0, 0.004,0.65,0.004,0.0,0.0,0.16,0x9adfff,12) }
+            else { bulletcore.part(mut m,0,0.0,0.0,0.0, 0.004,0.65,0.004,0.0,0.0,0.16,0xcf9177,12) }
             ptr<Bounds>(base,BOUNDS).write_at(group.to_u64(),bounds(m,start))
             scene.write_at(group.to_u64()*4,first.to_u32())
             scene.write_at(group.to_u64()*4+1,(m.indices.len()-first).to_u32())

@@ -73,7 +73,8 @@ async function mobile(browser) {
   const dispatch = (type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
   for(const [width,height] of [[360,800],[390,844],[430,932],[844,390]]) {
     await page.setViewportSize({width,height})
-    await page.evaluate(()=>bullet.reset())
+    await page.reload()
+    await page.waitForFunction(()=>window.bullet?.ready)
     await page.touchscreen.tap(width*.5,height*.38)
     await page.waitForFunction(()=>bullet.view[7]===0)
     await page.waitForTimeout(230)
@@ -84,6 +85,7 @@ async function mobile(browser) {
         b.x+b.width<=width+1 && b.y+b.height<=height+1,selector+JSON.stringify(b))
       points[selector] = {id:id+1,x:b.x+b.width/2,y:b.y+b.height/2}
     }
+    assert.equal(await page.evaluate(()=>bullet.view[12]),0,'each phone starts unscoped')
     await shot(page,'phone-'+width)
     await page.locator('#scope').tap()
     await page.waitForFunction(()=>bullet.view[12]>.9)
@@ -97,6 +99,7 @@ async function mobile(browser) {
     finger.y -= 95
     await dispatch('touchMove',stick,finger)
     await page.waitForFunction(y=>bullet.view[4]>y+.008,aim)
+    assert.equal(await page.evaluate(()=>bullet.view[12]),1,'scope must stay on during swipe')
     await dispatch('touchStart',stick,finger,points.fire)
     await page.waitForFunction(()=>bullet.view[10]===4)
     await dispatch('touchEnd')
@@ -109,9 +112,13 @@ async function mobile(browser) {
 
 async function benchmark(page,run) {
   await page.bringToFront()
-  const frames = await page.evaluate(async()=>{
+  const {samples:frames,backgroundEvents} = await page.evaluate(async()=>{
     const m=bullet
     m.reset()
+    let backgroundEvents=0
+    function lostFocus() { backgroundEvents++ }
+    document.addEventListener('visibilitychange',lostFocus)
+    window.addEventListener('blur',lostFocus)
     m.frames=[]
     let last=-1
     let start
@@ -135,21 +142,25 @@ async function benchmark(page,run) {
     })
     m.control=null
     m.record=false
-    return m.frames
+    document.removeEventListener('visibilitychange',lostFocus)
+    window.removeEventListener('blur',lostFocus)
+    return {samples:m.frames,backgroundEvents}
   })
   const times = frames.map(f=>f[1]).sort((a,b)=>a-b)
   const quantile = p=>times[Math.ceil(times.length*p)-1]
-  const result = {run,frames:frames.length,hz:+(frames.length/60).toFixed(2),p50:quantile(.5),p95:quantile(.95),
+  const result = {run,backgroundEvents,frames:frames.length,hz:+(frames.length/60).toFixed(2),p50:quantile(.5),p95:quantile(.95),
     p99:quantile(.99),max:times.at(-1),levels:[...new Set(frames.map(f=>f.slice(4,7).join('x')))],
     kills:frames.filter((f,i)=>f[7]===2 && frames[i-1]?.[7]!==2).length}
   console.log(JSON.stringify(result))
   fs.writeFileSync(out+'run-'+run+'.json',JSON.stringify({result,frames}))
+  assert.equal(backgroundEvents,0,'keep Chrome foreground throughout the sample')
   assert.ok(result.kills>=10)
 }
 
 ;(async()=>{
-  const browser=await chromium.launch({channel:'chrome',headless:process.argv.includes('--headless'),
-    args:['--enable-gpu','--disable-dev-shm-usage']})
+  const headless=process.argv.includes('--headless')
+  const browser=await chromium.launch({channel:'chrome',headless,
+    args:['--enable-gpu','--use-angle=gl','--disable-dev-shm-usage']})
   try {
     const page=await open(browser,{viewport:{width:1920,height:1080}})
     page.setDefaultTimeout(6000)
@@ -158,9 +169,11 @@ async function benchmark(page,run) {
       return {renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),
         agent:navigator.userAgent,visibility:document.visibilityState}
     })
+    device.headless=headless
     console.log(JSON.stringify(device))
     if(process.argv.includes('--measure')) {
       fs.writeFileSync(out+'device.json',JSON.stringify(device))
+      await page.waitForTimeout(2600)
       for(let i=1;i<=3;i++) {
         console.error('⏱ 60 s foreground sample',i)
         await benchmark(page,i)
