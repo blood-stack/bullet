@@ -65,15 +65,17 @@ svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-li
 .scoped #reticle::before, .scoped #reticle::after { display: none }
 .scoped #scopeView {
   display: block;
-  width: 94vmin;
-  height: 94vmin;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
   background:
-    radial-gradient(circle,transparent 60%,#26060065 67%,#000 71%),
-    linear-gradient(#120605,#120605) center / 100% 1px no-repeat,
-    linear-gradient(#120605,#120605) center / 1px 100% no-repeat,
-    repeating-linear-gradient(90deg,#100201 0 1px,transparent 1px 5vmin) center / 60vmin 1.3vmin no-repeat,
-    repeating-linear-gradient(#100201 0 1px,transparent 1px 5vmin) center / 1.3vmin 60vmin no-repeat;
-  box-shadow: 0 0 0 110vmax #000e, inset 0 0 0 4px #000;
+    radial-gradient(ellipse 69% 74%,transparent 46%,#16030470 73%,#030103f5 98%),
+    linear-gradient(#090304,#090304) center / 100% 1px no-repeat,
+    linear-gradient(#090304,#090304) center / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg,#100201 0 1px,transparent 1px 2.5vmin) center / 80vmin .65vmin no-repeat,
+    repeating-linear-gradient(#100201 0 1px,transparent 1px 2.5vmin) center / .65vmin 60vmin no-repeat,
+    repeating-linear-gradient(90deg,#100201 0 1px,transparent 1px 10vmin) center / 80vmin 1.7vmin no-repeat,
+    repeating-linear-gradient(#100201 0 1px,transparent 1px 10vmin) center / 1.7vmin 60vmin no-repeat;
 }
 #touch { display: none }
 @media (any-pointer: coarse), (hover: none) {
@@ -107,3 +109,41 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #ammo.busy { opacity: .45 }
 @keyframes spin { to { transform: rotate(360deg) } }
 #error { position: absolute; inset: 45% 10% auto; text-align: center; font: 16px system-ui }
+#graphics {
+  position: fixed;
+  top: calc(max(22px,env(safe-area-inset-top)) - 10px);
+  right: calc(var(--right) + 62px);
+  display: none;
+  height: 48px;
+  align-items: center;
+  color: var(--bone);
+  filter: drop-shadow(0 1px 3px #000);
+}
+.play #graphics { display: flex }
+#graphics svg { width: 16px; height: 16px; position: absolute; left: 7px; stroke-width: 2.6; pointer-events: none }
+#graphics::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: 20px;
+  width: 5px; height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+#quality {
+  appearance: none;
+  font: 700 12px/1 system-ui;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 0 20px 0 30px;
+  height: 48px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+#quality:hover, #quality:focus-visible { background: #14080899; color: #fff1d0 }
+#quality:focus-visible { outline: 1px solid var(--bone) }
+#quality option { background: #1e0d0b; color: #ffe6c2 }

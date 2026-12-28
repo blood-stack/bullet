@@ -1,4 +1,4 @@
-import {vertex,fragment,fullscreen,sky,composite} from './shaders.js'
+import {vertex,fragment,shadow,fullscreen,sky,composite} from './shaders.js'
 
 function program(gl,vs,fs) {
   const id = gl.createProgram()
@@ -29,12 +29,50 @@ function camera(v) {
   return [-z,0,x, -x*y,h/length,-z*y, dx/length,y,dz/length]
 }
 
-export function createRenderer(canvas) {
+export function createRenderer(canvas,maps) {
   const gl = canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'})
   if (!gl) throw Error('WebGL2 unavailable')
   const world = program(gl,vertex,fragment)
+  const shade = program(gl,vertex,shadow)
   const clouds = program(gl,fullscreen,sky)
   const finish = program(gl,fullscreen,composite)
+  // Eight independent layers keep mip filtering away from atlas borders.
+  const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic')
+  const layers = maps.slice(0,2).map((image,i)=>{
+    const side=image.width
+    if (image.height!==8*side) throw Error('Invalid material layers')
+    const tex=gl.createTexture(), type=gl.TEXTURE_2D_ARRAY
+    gl.activeTexture(gl.TEXTURE1+i)
+    gl.bindTexture(type,tex)
+    gl.texImage3D(type,0,gl.RGBA8,side,side,8,0,gl.RGBA,gl.UNSIGNED_BYTE,image)
+    gl.texParameteri(type,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+    gl.generateMipmap(type)
+    return tex
+  })
+  gl.activeTexture(gl.TEXTURE3)
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture())
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,maps[2])
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.useProgram(clouds.id)
+  gl.uniform1i(clouds.panorama,3)
+  // The firing lane is flat, so a single projected mask covers all ground shadows.
+  const shadowTarget=gl.createFramebuffer(), mask=gl.createTexture()
+  gl.activeTexture(gl.TEXTURE4)
+  gl.bindTexture(gl.TEXTURE_2D,mask)
+  gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,1024,2048)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,shadowTarget)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mask,0)
+  gl.useProgram(shade.id)
+  gl.uniform1i(shade.shadowPass,1)
+  gl.useProgram(world.id)
+  gl.uniform1i(world.shadows,4)
+  gl.uniform1i(world.surfaces,1)
+  gl.uniform1i(world.normals,2)
+  gl.activeTexture(gl.TEXTURE0)
+  const maxFilter=anisotropy ? gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT) : 1
+  let lastQuality
   const target = gl.createFramebuffer(), scene = gl.createTexture(), depth = gl.createRenderbuffer()
   gl.bindTexture(gl.TEXTURE_2D,scene)
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
@@ -71,6 +109,15 @@ export function createRenderer(canvas) {
   }
 
   return function draw(frame,w,h,quality) {
+    if (lastQuality!==quality && anisotropy) {
+      const taps=Math.min(maxFilter,[8,4,2,1,1][quality])
+      layers.forEach((_,i)=>{
+        gl.activeTexture(gl.TEXTURE1+i)
+        gl.texParameterf(gl.TEXTURE_2D_ARRAY,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,taps)
+      })
+      gl.activeTexture(gl.TEXTURE0)
+      lastQuality=quality
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER,target)
     if (width !== w || height !== h) {
       canvas.width = width = w
@@ -98,6 +145,17 @@ export function createRenderer(canvas) {
     gl.bindVertexArray(vao)
     if (!uploaded) upload(frame)
     gl.bufferData(gl.ARRAY_BUFFER,frame.instances,gl.STREAM_DRAW)
+    if (quality<2) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER,shadowTarget)
+      gl.viewport(0,0,1024,2048)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+      gl.useProgram(shade.id)
+      for (const i of [1,2,3,4,5,6,7,8,9,11,16,17]) batch(rows,i)
+      gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+      gl.viewport(0,0,w,h)
+      gl.useProgram(world.id)
+    }
+    gl.uniform1f(world.time,v[9]+v[8])
     gl.uniform3f(world.eye,v[0],v[1],v[2])
     gl.uniform3f(world.hit,v[23],v[24],v[25])
     gl.uniform1f(world.flash,flash)

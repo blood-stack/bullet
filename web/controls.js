@@ -13,6 +13,16 @@ export function bindControls(canvas) {
   ammo.innerHTML = '<i></i>'.repeat(5)
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
+  const quality = byId('quality')
+  const preference = 'bullet.quality'
+  try {
+    const saved = localStorage.getItem(preference)
+    if ([...quality.options].some(o=>o.value===saved)) quality.value = saved
+  } catch {} // Private browsing can disable storage.
+  quality.addEventListener('change',()=>{
+    try { localStorage.setItem(preference,quality.value) } catch {}
+    quality.blur()
+  })
   const keys = new Set(), fingers = new Map()
   let x = 0, y = 0, yaw = 0, pitch = 0, fire = 0, load = 0, skip = 0
   let zoom = 0, mouseScope = false, toggleScope = false, drag = null
@@ -49,6 +59,12 @@ export function bindControls(canvas) {
   })
   window.addEventListener('keydown', e => {
     if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.target === quality) return
+    if (e.code === 'KeyQ' && document.body.classList.contains('play')) {
+      quality.selectedIndex = (quality.selectedIndex+1)%quality.length
+      quality.dispatchEvent(new Event('change'))
+      return
+    }
     if (e.code === 'Escape') {
       mouseScope = toggleScope = false
       document.exitPointerLock?.()
@@ -119,6 +135,7 @@ export function bindControls(canvas) {
   })
 
   return {
+    get quality() { return quality.value },
     read() {
       const scoped = mouseScope || toggleScope
       const result = [x+keys.has('KeyD')-keys.has('KeyA'),y+keys.has('KeyW')-keys.has('KeyS'),

@@ -2,6 +2,8 @@
 
 Build a playable cinematic shooter. Follow the contracts below, run the replay and browser gates, then publish the static game at https://bloodstack.dev/bullet.
 
+The [apocalypse graphics revision](apocalypse.md) supersedes the original skyline, procedural-only art and fixed quality assumptions below. Keep the initial design and its verification history here.
+
 ## 1. Creative direction
 
 Build an original, cinematic browser FPS that demonstrates what Blood can render. **The first three seconds matter more than the next thirty minutes.**

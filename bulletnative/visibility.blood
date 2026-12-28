@@ -43,15 +43,16 @@ fn visible(f: Frustum, b: Bounds, t: [f32;16]) -> bool {
     far > 0.0 && p.dot(f.right).abs() <= far*f.width+r && p.dot(f.up).abs() <= far*f.height+r
 }
 
-// Sample a camera-facing rain volume. Wrapping keeps a fixed pool across cuts.
+// Sample a camera-facing ash volume. Wrapping keeps a fixed pool across cuts.
 fn rain(v: bulletcore.View, f: Frustum, i: i32) -> [f32;16] {
     let d = 3.0 + ((i*547)%1009).to_f32()*0.030
     let half = f.height*d
-    let x = ((i*307)%991).to_f32()*0.00202 - 1.0
-    let speed = if v.phase == 0 { 13.0f32 } else { 1.8f32 }
-    let age = ((i*191)%997).to_f32()*0.001 + (v.clock+v.time)*speed/(2.0*half+1.0)
+    let seed = ((i*i*31+47*i+31)%1009).to_f32()*0.00099
+    let x = ((i*307)%991).to_f32()*0.00202 - 1.0 + 0.048*std.f32.sin((v.clock+v.time)*0.72+13.0*seed)
+    let speed = if v.phase == 0 { 3.4f32 } else { 0.78f32 }
+    let age = ((i*i*17+191*i)%997).to_f32()*0.001 + (v.clock+v.time)*speed/(2.0*half+1.0)
     let y = (0.5 - (age-std.f32.floor(age)))*(2.0*half+1.0)
     let p = f.eye.add(f.forward.scale(d)).add(f.right.scale(x*f.width*d)).add(f.up.scale(y))
-    let w = half*0.36
+    let w = half*(0.05+0.19*seed)
     [w,0.0,0.0,0.0, 0.0,w*0.16,0.0,0.0, 0.0,0.0,w,0.0, p.x,p.y,p.z,1.0]
 }

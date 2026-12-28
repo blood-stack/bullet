@@ -4,11 +4,14 @@ Open the game in Google Chrome with acceleration enabled. Check the opening, pla
 
 | Action | Expected |
 |---|---|
-| Open a fresh page without input. | A spinning brass projectile passes through red rain. A slow-motion hit fills the frame, followed by the rifle and an ejected casing. The first regular target appears in the reticle with five rounds and eight creatures. |
+| Open a fresh page without input. | A spinning brass projectile passes through drifting embers. A slow-motion hit fills the frame, followed by the rifle and an ejected casing. The first regular target appears in the reticle with five rounds and eight creatures. |
 | Click during the opening and repeat on a fresh page with a movement key. | The camera yields immediately to the interaction. A click can fire the first assisted shot. |
-| Hold the right button, aim at the closest head, release and fire. Then aim directly at an exposed torso and fire after cycling. | The scope zooms in. The head and body replays push in to different contact points with different spray. Other creatures freeze during playback. |
+| Hold the right button, aim at the closest head, release and fire. Then aim directly at an exposed torso and fire after cycling. | The 8× scope fills the viewport with a fine crosshair and graduated markings. The head and body replays push in to different contact points with different spray. Other creatures freeze during playback. |
 | Click during a replay and press Escape. Deny pointer lock and drag. | Playback ends, the pointer releases, and dragging changes aim without firing. |
-| Walk to each edge, shoot a crate, then line up with an exposed target. | Movement stops at the roof boundaries. Cover blocks shots and attraction. The survivors approach the building. |
-| Fire five times, waiting for the bolt each time. Reload a partially used magazine with R. | Automatic and manual reload both return to five. Clearing all eight produces a skyline shot and a fresh playable group. |
+| Walk to each edge, shoot a masonry wall, then line up with an exposed target. | Movement stops at the roof boundaries. Cover blocks shots and attraction. The survivors approach the building. |
+| Fire five times, waiting for the bolt each time. Reload a partially used magazine with R. | Automatic and manual reload both return to five. Clearing all eight produces a valley shot and a fresh playable group. |
 | On a phone, stand in portrait, tap scope, move the stick and swipe across the scope while firing. Repeat in landscape. | All fingers work independently. The page stays fixed. No control overlaps a cutout. Scope toggles off with a second tap. |
+| Inspect the initial gameplay view on a wide monitor and a phone. | The eclipse clears the peaks. The ruined abbey, wrecks and scorched ground frame the walkers. The front sight and touch controls leave the reticle clear. |
+| Press Q while aiming and then release the pointer with Escape. Use the graphics selector and reload. | Each manual mode holds. The last selection returns. Changing settings consumes no shots. Auto responds to sustained slow frames. |
+| Choose Epic on a 3840 × 2160 display, then switch to Low. | Epic uses a native 4K buffer with cast shadows. Low reduces resolution and vegetation while keeping the HUD sharp. |
 | Open /bullet without its trailing slash and reload on mobile data. | The slash is added. The complete game runs, including audio after a gesture. |

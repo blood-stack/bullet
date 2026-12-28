@@ -6,7 +6,8 @@ import {parseArgs} from 'node:util'
 const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolean'}}})
 const site = '../bloodstack'
 const path = 'plans/prototype/bullet'
-const files = ['index.html','style.css','main.js','runtime.js','controls.js','audio.js','renderer.js','shaders.js','bullet.wasm']
+const files = ['index.html','style.css','main.js','runtime.js','controls.js','audio.js','renderer.js','shaders.js',
+  'bullet.wasm','ruins.bin','surfaces.webp','normals.webp','sky.webp']
 const root = 'https://bloodstack.dev/bullet'
 if (values.verify) {
   const entry = await fetch(root,{redirect:'manual'})

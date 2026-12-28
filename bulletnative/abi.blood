@@ -14,7 +14,7 @@ priv const INDICES: u32 = VERTICES + 300000*36
 @export("capacity") pub fn capacity() -> u32 { INDICES + 900000*4 }
 @export("replay") pub fn replay() -> i64 { bulletcore.replay() }
 
-priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
+fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
     std.ffi.MutPtr.from_raw<T>((base+offset).to_u64())
 }
 
@@ -24,27 +24,41 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
     }
 }
 
-@export("init") pub fn init(base: u32) -> u32 {
+@export("init") pub fn init(base: u32) -> u32 { load_scene(base,0,0) }
+
+@export("load_scene") pub fn load_scene(base: u32, src: u32, size: u32) -> u32 {
     provide { std.Unsafe } {
         assert std.mem.size_of<bulletcore.Game>() <= 8192
         let m = bulletcore.mesh()
+        let offset = 4u32
+        if size > 0 { assert size <= 3000000 && size >= 260 && ptr<u32>(src,0).read() == 0x31544c42 }
         let scene = ptr<u32>(base, SCENE)
         for group in 0i32..GROUPS.to_i32() {
             let first = m.indices.len()
             let start = m.vertices.len()
-            if group < 32 { bulletcore.geometry(mut m, group) }
-            else { bulletcore.part(mut m,0,0.0,0.0,0.0, 0.004,0.65,0.004,0.0,0.0,0.16,0xcf9177,12) }
+            if group == 32 {
+                bulletcore.part(mut m,0,0.0,0.0,0.0, 0.011,0.15,0.011,0.0,0.0,0.16,0xcf9177,12)
+            } else if size == 0 { bulletcore.geometry(mut m,group) }
+            else {
+                offset = unpack_group(mut m,src,offset,size)
+                if group == 28 { bulletcore.optic(mut m) }
+                if group == 10 || group == 11 { bulletcore.growth(mut m,group) }
+                if group == 0 || group == 4 || group == 7 || (group >= 23 && group <= 27) || group >= 30 {
+                    bulletcore.geometry(mut m,group)
+                }
+            }
             ptr<Bounds>(base,BOUNDS).write_at(group.to_u64(),bounds(m,start))
             scene.write_at(group.to_u64()*4,first.to_u32())
             scene.write_at(group.to_u64()*4+1,(m.indices.len()-first).to_u32())
         }
+        assert size == 0 || offset == size
         assert m.vertices.len() <= 300000 && m.indices.len() <= 900000
         let vertices = ptr<bulletcore.Vertex>(base,VERTICES)
         for i in 0u64..m.vertices.len() { vertices.write_at(i, m.vertices[i]) }
         let indices = ptr<u32>(base,INDICES)
         for i in 0u64..m.indices.len() { indices.write_at(i, m.indices[i]) }
         let header = [1u32,base+64,base+96,base+224,base+VERTICES,m.vertices.len().to_u32(),
-            base+INDICES,m.indices.len().to_u32(),base+SCENE,GROUPS,base+INSTANCES,LIMIT,0u32,0u32,0u32,0u32]
+            base+INDICES,m.indices.len().to_u32(),base+SCENE,GROUPS,base+INSTANCES,LIMIT,0u32,size,0u32,0u32]
         for i in 0u64..16u64 { ptr<u32>(base,0).write_at(i,header[i]) }
         reset(base)
         base
@@ -70,6 +84,10 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         let v = bulletcore.sample(ptr<bulletcore.Game>(base, STATE).read(),alpha)
         v.aspect = aspect
         v.quality = quality
+        v.imported = ptr<u32>(base,52).read() > 0
+        if v.phase == 0 && aspect > 1.0 {
+            v.fov = v.fov*(1.0-0.15*(aspect-1.0).min(1.0))
+        }
         ptr<[f32;32]>(base,96).write(bulletcore.packed(v))
         let actors = ptr<[f32;5]>(base,224)
         for i in 0u64..8u64 {
@@ -84,7 +102,7 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
             let first = n
             let row = group.to_u64()*4
             if group == 32 {
-                let drops = match quality { 0 => 940, 1 => 620, 2 => 400, _ => 200 }
+                let drops = match quality { 0 => 470, 1 => 340, 2 => 170, _ => 85 }
                 assert n+drops.to_u64() <= LIMIT.to_u64()
                 for i in 0i32..drops {
                     matrices.write_at(n,rain(v,f,i))

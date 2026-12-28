@@ -10,26 +10,33 @@ const metrics = debug ? (window.bullet = {frames:[],ready:false}) : null
 
 function fail(reason) {
   console.error(reason)
-  error.textContent = 'Bullet needs WebGL2 and WebAssembly. Check graphics acceleration and reload.'
+  error.textContent = 'Bullet could not load. Check your connection and WebGL2 support, then reload.'
   error.hidden = false
 }
 
 async function start() {
   const controls = bindControls(canvas)
   const play = soundscape()
-  const wasm = await fetch(new URL('./bullet.wasm',import.meta.url))
-  if (!wasm.ok) throw Error('Scene download failed ('+wasm.status+')')
-  const loaded = owner(await wasm.arrayBuffer())
-  let draw = createRenderer(canvas)
-  const game = await loaded
-  let step = scheduler(), adapt = qualityControl(), quality = 0
+  async function asset(name) {
+    const res = await fetch(new URL(name,import.meta.url))
+    if (!res.ok) throw Error(name+' download failed ('+res.status+')')
+    return res
+  }
+  const texture = async name => createImageBitmap(await (await asset(name)).blob(),{colorSpaceConversion:'none'})
+  const [game,...maps] = await Promise.all([
+    Promise.all(['./bullet.wasm','./ruins.bin'].map(async name=>(await asset(name)).arrayBuffer()))
+      .then(([wasm,pack])=>owner(wasm,pack)),
+    texture('./surfaces.webp'),texture('./normals.webp'),texture('./sky.webp')
+  ])
+  let draw = createRenderer(canvas,maps)
+  let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), quality = 0
   let raf, previous, started
   function frame(now) {
     try {
       if (!metrics?.paused) {
         const {ticks,alpha,ms} = step(now)
-        if (ms) quality = adapt(ms)
-        const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality)
+        quality = adapt(ms,controls.quality)
+        const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
         const begin = performance.now()
         if (ticks) {
           const input = controls.read()
@@ -46,7 +53,7 @@ async function start() {
         play(data.view)
         if (metrics) {
           const v = data.view, end = performance.now()
-          started ??= now
+          started ??= Math.max(ready,now)
           metrics.cold ??= end
           metrics.view = v
           metrics.actors = data.actors
@@ -65,7 +72,8 @@ async function start() {
   if (metrics) {
     metrics.reset = (keepQuality=false) => {
       game.reset()
-      step = scheduler()
+      ready = performance.now()
+      step = scheduler(ready)
       if (!keepQuality) { adapt = qualityControl(); quality = 0 }
       if (!keepQuality) previous = undefined
       started = metrics.impact = metrics.handoff = undefined
@@ -74,9 +82,10 @@ async function start() {
       metrics.paused = true
       metrics.reset()
       game.step(input,ticks)
-      const [w,h] = bufferSize(innerWidth,innerHeight,devicePixelRatio,0)
-      const data = game.frame(1,w/h,0)
-      draw(data,w,h,0)
+      quality = adapt(0,controls.quality)
+      const [w,h] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
+      const data = game.frame(1,w/h,quality)
+      draw(data,w,h,quality)
       controls.update(data.view)
       metrics.view = data.view
     }
@@ -87,12 +96,13 @@ async function start() {
   })
   canvas.addEventListener('webglcontextrestored',()=>{
     try {
-      draw = createRenderer(canvas)
-      step = scheduler()
+      draw = createRenderer(canvas,maps)
+      ready = performance.now()
+      step = scheduler(ready)
       raf = requestAnimationFrame(frame)
     } catch (reason) { fail(reason) }
   })
-  document.addEventListener('visibilitychange',()=>{step = scheduler()})
+  document.addEventListener('visibilitychange',()=>{step = scheduler(performance.now())})
   raf = requestAnimationFrame(frame)
 }
 

@@ -183,7 +183,7 @@ priv fn projectile(mut m: Mesh) {
     }
 }
 
-priv fn optic(mut m: Mesh) {
+pub fn optic(mut m: Mesh) {
     lathe(mut m,0.105,-0.195,0.071,0.404,SLATE,4)
     part(mut m,4,0.0,0.105,-0.398,0.143,0.135,0.143,1.570796,0.0,0.0,STEEL,4)
     lathe(mut m,0.105,-0.495,0.145,0.084,SLATE,4)

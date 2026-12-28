@@ -8,10 +8,13 @@ url.searchParams.set('bench','')
 const out = 'captures/'
 fs.mkdirSync(out,{recursive:true})
 const problems = []
+const plain = process.argv.includes('--plain')
+const pass = (...fields)=>console.log(plain?'PASS':'✅ PASS',...fields)
 
 async function open(browser,options) {
   const page = await browser.newPage(options)
   page.on('pageerror',error=>problems.push(error.message))
+  page.on('requestfailed',request=>console.error(plain?'Request failed':'⚠ Request failed',request.url(),request.failure()?.errorText))
   page.on('response',response=>{ if (response.status()>=400) problems.push(response.url()) })
   page.on('console',msg=>{ if (msg.type()==='error') problems.push(msg.text()) })
   await page.bringToFront()
@@ -44,6 +47,8 @@ async function desktop(page) {
   await page.mouse.move(900,510)
   await page.mouse.down({button:'right'})
   await page.waitForFunction(()=>bullet.view[12]>.9)
+  const scope=await page.locator('#scopeView').boundingBox()
+  assert.ok(scope.width>=1900 && scope.height>=1070,'full-width sight picture')
   await shot(page,'scoped')
   await page.mouse.up({button:'right'})
   await page.waitForFunction(()=>bullet.view[12]===0)
@@ -64,20 +69,60 @@ async function desktop(page) {
   await page.mouse.up()
   await page.waitForFunction(x=>bullet.view[3]>x+.1,look)
   assert.equal(await page.evaluate(()=>bullet.view[10]),5)
-  console.log('PASS desktop · lethal camera, scope, movement, reload, skip, drag fallback')
+  pass('Desktop lethal camera, scope, movement, reload, skip, drag fallback')
+}
+
+async function graphics(page) {
+  const selector=page.locator('#quality')
+  await page.evaluate(()=>{bullet.reset();bullet.paused=false})
+  await page.waitForFunction(()=>bullet.view[7]===0)
+  await selector.selectOption('medium')
+  await page.reload()
+  await page.waitForFunction(()=>window.bullet?.ready && bullet.view[7]===0)
+  assert.equal(await selector.inputValue(),'medium')
+  const levels={low:4,medium:2,high:1,epic:0}
+  const widths=[]
+  for (const [name,level] of Object.entries(levels)) {
+    await selector.selectOption(name)
+    await page.waitForFunction(level=>bullet.view[31]===level,level)
+    const sample=await page.evaluate(()=>[document.querySelector('#game').width,bullet.view[10],bullet.view[11]])
+    assert.deepEqual(sample.slice(1),[5,8])
+    widths.push(sample[0])
+  }
+  assert.ok(widths.every((v,i)=>!i||v>widths[i-1]))
+  await page.setViewportSize({width:3840,height:2160})
+  await page.waitForFunction(()=>document.querySelector('#game').width===3840)
+  const gpu=await page.evaluate(()=>{
+    const gl=document.querySelector('#game').getContext('webgl2')
+    return [gl.getError(),gl.drawingBufferWidth,gl.drawingBufferHeight]
+  })
+  assert.deepEqual(gpu,[0,3840,2160])
+  await page.setViewportSize({width:1920,height:1080})
+  await page.keyboard.press('q')
+  assert.equal(await selector.inputValue(),'auto')
+  await page.evaluate(()=>localStorage.setItem('bullet.quality','invalid'))
+  await page.reload()
+  await page.waitForFunction(()=>window.bullet?.ready)
+  assert.equal(await selector.inputValue(),'auto')
+  pass('Quality, persisted Medium, 4K Epic, Q, fallback, ammo unchanged, widths',widths)
 }
 
 async function mobile(browser) {
-  const page = await open(browser,{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true})
-  const cdp = await page.context().newCDPSession(page)
-  const dispatch = (type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
   for(const [width,height] of [[360,800],[390,844],[430,932],[844,390]]) {
-    await page.setViewportSize({width,height})
-    await page.reload()
-    await page.waitForFunction(()=>window.bullet?.ready)
+    // Start each device with a fresh touch controller, storage, CDP session and WebGL state.
+    const page = await open(browser,{viewport:{width,height},deviceScaleFactor:3,isMobile:true,hasTouch:true})
+    const cdp = await page.context().newCDPSession(page)
+    const dispatch = (type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
     await page.touchscreen.tap(width*.5,height*.38)
     await page.waitForFunction(()=>bullet.view[7]===0)
     await page.waitForTimeout(230)
+    const settings=page.locator('#quality')
+    const area=await settings.boundingBox()
+    assert.ok(area && area.height>=48 && area.width>=48 && area.x>85 && area.x+area.width<width-49)
+    await settings.selectOption('high')
+    await page.waitForFunction(()=>bullet.view[31]===1)
+    assert.equal(await page.evaluate(()=>bullet.view[10]),5)
+    await settings.selectOption('auto')
     const points={}
     for (const [id,selector] of ['stick','scope','fire','reload'].entries()) {
       const b = await page.locator('#'+selector).boundingBox()
@@ -105,9 +150,9 @@ async function mobile(browser) {
     await dispatch('touchEnd')
     await page.waitForFunction(()=>!document.querySelector('#stick i').style.transform)
     assert.equal(await page.evaluate(()=>scrollX+scrollY),0)
-    console.log('PASS',width,height,'simultaneous scoped aim, move, fire')
+    pass(width,height,'simultaneous scoped aim, move, fire')
+    await page.close()
   }
-  await page.close()
 }
 
 async function benchmark(page,run) {
@@ -175,11 +220,12 @@ async function benchmark(page,run) {
       fs.writeFileSync(out+'device.json',JSON.stringify(device))
       await page.waitForTimeout(2600)
       for(let i=1;i<=3;i++) {
-        console.error('⏱ 60 s foreground sample',i)
+        console.error(plain?'60 s foreground sample':'⏱ 60 s foreground sample',i)
         await benchmark(page,i)
       }
     } else {
       await desktop(page)
+      await graphics(page)
       await page.close()
       await mobile(browser)
     }

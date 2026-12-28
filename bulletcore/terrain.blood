@@ -1,0 +1,64 @@
+namespace bulletcore
+
+// Fold several ridges into the basin. Sampling the same height for roots keeps trees grounded.
+priv fn ridge(x: f32, d: f32) -> f32 {
+    let u = x+10.0*std.f32.sin(d*0.079)+5.1*std.f32.sin(d*0.197+x*0.037)
+    let center = 352.0+27.0*std.f32.sin(x*0.039)+16.0*std.f32.sin(x*0.086)
+    let edge = bounded((x.abs()-11.0)*0.015,0.0,1.0)
+    let peak = 18.0+edge*28.0+10.0*std.f32.cos(u*0.081)+6.3*std.f32.sin(u*0.162+d*0.037)
+    let valley = bounded((23.5-(x+4.2).abs())*0.07,0.0,1.0)
+    let slope = (d-center).abs()*0.60
+    let crags = (std.f32.cos(u*0.36+d*0.14)*3.7+std.f32.sin(x*0.52+d*0.201)*2.3+
+        std.f32.sin(x*1.449-d*1.106)*1.4).abs()
+    let raw = peak-slope+crags+std.f32.sin(d*0.16+u*0.18)*3.3-valley*18.0
+    let foot = (d-218.0)*0.102 + 1.82*std.f32.sin(x*0.051+d*0.09)+1.7*std.f32.cos(u*0.16+d*0.073)
+    raw.max(foot).max(-2.5)*bounded((d-215.0)*0.028,0.0,1.0)-0.12
+}
+
+fn mountain_range(mut m: Mesh) {
+    let start = m.vertices.len()
+    for j in 0u64..105u64 {
+        for i in 0u64..241u64 {
+            let x = (i.to_f32()-120.0)*2.0
+            let d = 212.0+j.to_f32()*2.0
+            let h = ridge(x,d)
+            let n = math.Vec3.new(ridge(x-1.0,d)-ridge(x+1.0,d),2.0,ridge(x,d+1.0)-ridge(x,d-1.0)).normalize_or_zero()
+            m.vertices.push(Vertex { x, y: h, z: -d, nx: n.x, ny: n.y, nz: n.z,
+                u: x*0.05, v: d*0.05, rgba: 0x19b3b8c0 })
+            if i>0 && j>0 {
+                let k = (start+j*241+i).to_u32()
+                for v in [k-242,k-241,k-1,k-1,k-241,k] { m.indices.push(v) }
+            }
+        }
+    }
+}
+
+pub fn growth(mut m: Mesh,group: i32) {
+    if group == 10 {
+        part(mut m,6,0.0,2.8,0.0,0.36,6.0,0.36,0.0,0.0,0.0,0x211918,26)
+        for j in 0..5 {
+            let t = j.to_f32()
+            let w = 2.23-t*0.35
+            part(mut m,6,0.0,2.27+t*0.91,0.0,w,3.42-0.29*t,w,0.0,t*0.792,0.0,0x393530,26)
+        }
+    } else {
+        for j in 0..10 {
+            let a = j.to_f32()*2.39
+            let h = 0.26+0.67*((j*3)%10).to_f32()*0.1
+            let (s,c) = std.f32.sin_cos(a)
+            part(mut m,6,c*0.23,h*0.32,s*0.23,0.036,h,0.034,0.0,-a,-0.24-0.73*s,0x987659,27)
+        }
+    }
+}
+
+fn growth_pose(group: i32, i: i32) -> [f32;16] {
+    let a = ((i*i*37+223*i+167)%2203).to_f32()/2203.0
+    let b = ((i*i*93+617*i+43)%1879).to_f32()/1879.0
+    let f = ((i*71+17)%317).to_f32()/317.0
+    let tree = group == 10
+    let x = if tree { a*297.0-148.5 } else { a*72.0-36.0 }
+    let d = if tree { 237.0+b*68.0 } else { 21.0+182.0*b }
+    let y = if tree { ridge(x,d)-0.43 } else { -0.056f32 }
+    let scale = if tree { 0.32+0.77*f } else { 0.38+1.06*f }
+    pose(math.Vec3.new(x,y,-d),math.Mat3.from_rotation_y(a*35.0),unit().scale(scale))
+}

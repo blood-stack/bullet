@@ -75,12 +75,16 @@ test "model projectile keeps a smooth machined silhouette at chase distance" {
     assert points >= 96
 }
 
-test "model gate has illuminated vents above the far end of the district" {
+test "model ruins exclude neon towers and keep rubble below the firing lane" {
     let m = mesh()
-    geometry(mut m,0)
-    let vents = 0i32
-    for v in m.vertices {
-        if v.z < -200.0 && v.y > 10.0 && v.rgba >> 24 == 3 { vents += 1 }
+    for i in 0i32..8i32 {
+        geometry(mut m,i)
     }
-    assert vents > 200
+    for v in m.vertices {
+        assert v.rgba >> 24 != 14 && v.rgba >> 24 != 2
+    }
+    for i in 0i32..city_count(6) {
+        let t = city_pose(6,i)
+        assert t[12].abs() > 36.0 || t[14] < -206.0 || t[5] < 0.6
+    }
 }

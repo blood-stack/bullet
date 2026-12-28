@@ -1,0 +1,34 @@
+namespace bulletnative
+
+// One aligned row per geometry group. Checked before dereferencing each variable-length span.
+fn unpack_group(mut m: bulletcore.Mesh, src: u32, offset: u32, size: u32) -> u32 needs { std.Unsafe } {
+    assert offset+8 <= size
+    let header = ptr<u32>(src,offset)
+    let nv = header.read()
+    let ni = header.read_at(1)
+    assert nv <= 65535 && ni <= 900000 && ni%3 == 0
+    let end = offset+8+nv*16+((ni+1)/2)*4
+    assert end <= size && nv.to_u64()+m.vertices.len() <= 300000 && ni.to_u64()+m.indices.len() <= 900000
+    let base = m.vertices.len().to_u32()
+    let data = ptr<u16>(src,offset+8)
+    for i in 0u64..nv.to_u64() {
+        let p = i*8
+        let xy = data.read_at(p+5).to_u32()
+        let zm = data.read_at(p+6).to_u32()
+        let tone = data.read_at(p+7).to_u32() & 255
+        let n = math.Vec3.new((xy & 255).to_f32()-128.0,(xy >> 8).to_f32()-128.0,
+            (zm & 255).to_f32()-128.0).normalize_or_zero()
+        m.vertices.push(bulletcore.Vertex {
+            x: data.read_at(p).to_f32()/4096.0-8.0, y: data.read_at(p+1).to_f32()/4096.0-8.0,
+            z: data.read_at(p+2).to_f32()/4096.0-8.0, nx: n.x, ny: n.y, nz: n.z,
+            u: data.read_at(p+3).to_f32()/65535.0, v: data.read_at(p+4).to_f32()/65535.0,
+            rgba: ((zm >> 8) << 24) | (tone*0x010101)
+        })
+    }
+    for i in 0u64..ni.to_u64() {
+        let j = data.read_at(nv.to_u64()*8+i).to_u32()
+        assert j < nv
+        m.indices.push(base+j)
+    }
+    end
+}

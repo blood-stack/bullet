@@ -31,6 +31,7 @@ pub struct View {
     pub victim: i32 = -1, pub head: bool = false, pub impact: f32 = -1.0
     pub actors: [Actor; 8] = [Actor {}; 8]
     pub shot: i32 = 0
+    pub imported: bool = false
     pub aspect: f32 = 1.77778, pub quality: i32 = 0
 }
 

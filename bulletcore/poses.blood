@@ -17,12 +17,19 @@ priv fn draws(group: i32, v: View, id: i32) -> bool {
     if !a.alive && !hero { return false }
     if group == 23 { return true }
     let distance = math.Vec3.new(a.x,5.0,a.z).sub(v.eye).length_sq()
+    if v.imported {
+        let range = match v.quality { 0 => 230.0f32, 1 => 168.0, 2 => 114.0, _ => 64.0 }
+        let detailed = hero || v.scope > 0.3 || distance < range*range
+        return group == (if detailed { 8 } else { 16 }) + (id%2)
+    }
     let close = hero || v.scope > 0.3 || distance < 2400.0
     (group < 16) == close
 }
 
 pub fn count(group: i32, v: View) -> i32 {
     if group < 8 { return city_count(group) }
+    if v.imported && group == 10 { return if v.quality < 2 { 1360 } else { 510 } }
+    if v.imported && group == 11 { return if v.quality < 3 { 510 } else { 135 } }
     if group < 24 {
         let n = 0i32
         for id in 0i32..8i32 { if draws(group,v,id) { n += 1 } }
@@ -62,6 +69,15 @@ priv fn creature_pose(group: i32, index: i32, v: View) -> [f32;16] {
     let blow = if cinematic(v) && v.victim == id && v.impact > 0.0 {
         v.impact/(v.impact+0.1)
     } else { 0.0f32 }
+    if v.imported {
+        // The affine matrix's fourth row drives the skinned stride, breathing, recoil and tint.
+        let t = pose(root,turn,unit())
+        t[3] = std.f32.sin(a.stride + id.to_f32()*2.4)
+        t[7] = strain
+        t[11] = blow
+        t[15] = (id%4).to_f32()/3.0
+        return t
+    }
     let pivot = math.Vec3.new(0.0,3.25,0.0)
     let angle = -0.08*blow
     let roll = 0.024*strain
@@ -122,7 +138,11 @@ priv fn impact_pose(group: i32, i: i32, v: View) -> [f32;16] {
     if group == 27 {
         let r = if v.head { 0.77f32 } else { 1.0f32 }
         let turn = math.Mat3.from_rotation_y(v.actors[v.victim.to_u64()].yaw)
-        return pose(v.hit,turn.mul(math.Mat3.from_rotation_z(t*0.21)),unit().scale(r*(0.5+0.57*t)))
+        let blow = v.impact/(v.impact+0.1)
+        let push = if v.imported && v.head { math.Vec3.new(0.0,0.17*blow,-0.16-0.72*blow) }
+            else if v.imported { math.Vec3.new(0.0,0.0,-0.48) }
+            else { math.Vec3.ZERO }
+        return pose(v.hit.add(turn.mul_vec3(push)),turn.mul(math.Mat3.from_rotation_z(t*0.21)),unit().scale(r*(0.5+0.57*t)))
     }
     let angle = i.to_f32()*2.399963 + v.shot.to_f32()
     let seed = ((i*73+17)%101).to_f32()/101.0
@@ -139,6 +159,7 @@ priv fn impact_pose(group: i32, i: i32, v: View) -> [f32;16] {
 
 pub fn transform(group: i32, i: i32, v: View) -> [f32;16] {
     if group < 8 { return city_pose(group,i) }
+    if v.imported && (group == 10 || group == 11) { return growth_pose(group,i) }
     if group < 24 { return creature_pose(group,i,v) }
     if group < 28 { return impact_pose(group,i,v) }
     weapon_pose(group,v)
