@@ -86,7 +86,7 @@ export function audio(play) {
   let shot = 0, hit = false, bolt = 0, reload = 0
   return v => {
     if (v[29] > shot) play('shot')
-    if (!hit && v[28] >= 0) play('impact',v[27])
+    if (!hit && v[7] !== 0 && v[28] >= 0) play('impact',v[27])
     if (bolt < .18 && v[13] >= .18 || bolt < .74 && v[13] >= .74 ||
         reload < .46 && v[14] >= .46) play('action')
     shot = v[29]

@@ -252,6 +252,10 @@ priv fn weapon_mesh(mut m: Mesh) {
 }
 
 priv fn gloves(mut m: Mesh) {
+    // The side camera sees beyond the ends of the first-person gloves.
+    part(mut m,4,-0.25,-0.43,0.24,0.225,0.84,0.22,-0.96,0.0,-0.20,SLATE,9)
+    part(mut m,4,0.13,-0.39,0.34,0.23,0.82,0.22,-0.83,0.0,0.23,SLATE,9)
+    part(mut m,1,-0.006,-0.078,-0.437,0.17,0.105,0.19,0.0,0.0,0.0,BLACK,9)
     part(mut m,4,-0.162,-0.128,-0.248,0.18,0.426,0.169,-1.09,0.0,-0.45,SLATE,9)
     part(mut m,1,-0.062,-0.075,-0.438,0.166,0.125,0.221,-0.22,0.0,0.7,BLACK,9)
     part(mut m,1,-0.097,-0.004,-0.409,0.066,0.143,0.083,-0.67,0.0,-0.21,BLACK,9)
@@ -305,9 +309,14 @@ pub fn geometry(mut m: Mesh, group: i32) {
         part(mut m,1,0.148,-0.037,0.054,0.049,0.048,0.055,0.0,0.0,0.0,BLACK,4)
     }
     else if group == 30 {
-        lathe(mut m,0.0,0.0,0.023,0.085,GOLD,8)
-        lathe(mut m,0.0,0.045,0.025,0.005,GOLD,8)
-        lathe(mut m,0.0,-0.043,0.019,0.002,BLACK,4)
+        let brass = 0xf1b758u32
+        lathe(mut m,0.0,0.0095,0.023,0.059,brass,8)
+        part(mut m,4,0.0,0.0,-0.025,0.023,0.010,0.023,-1.570796,0.0,0.0,brass,8)
+        lathe(mut m,0.0,-0.0365,0.016,0.013,brass,8)
+        lathe(mut m,0.0,-0.043,0.012,0.002,BLACK,0)
+        lathe(mut m,0.0,0.04075,0.019,0.0035,0x92522a,8)
+        lathe(mut m,0.0,0.045,0.025,0.005,brass,8)
+        lathe(mut m,0.0,0.0475,0.010,0.001,0xab6934,8)
     }
     else if group == 31 { gloves(mut m) }
 }

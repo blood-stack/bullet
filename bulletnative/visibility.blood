@@ -26,7 +26,7 @@ struct Frustum {
 fn frustum(v: bulletcore.View) -> Frustum {
     let forward = v.look.sub(v.eye).normalize_or_zero()
     let right = forward.cross(math.Vec3.Y).normalize_or_zero()
-    let vertical = if v.phase == 0 { 0.75f32 } else { 1.0f32 }
+    let vertical = if v.phase == 0 && v.departure < 0.0 { 0.75f32 } else { 1.0f32 }
     let (s,c) = std.f32.sin_cos(v.fov * 0.008726646)
     let height = s/c * (vertical/v.aspect).max(1.0)
     Frustum { eye: v.eye, forward, right, up: right.cross(forward), width: height*v.aspect, height }

@@ -211,7 +211,7 @@ export function bindControls(canvas,restart) {
       yaw = pitch = fire = skip = 0
       return result
     },
-    update({view,run},ms=0) {
+    update({view,run,launch},ms=0) {
       if (view[7] === 4 && !victory.open) showVictory(run)
       if (fps.checked || position.checked) {
         elapsed += ms
@@ -225,7 +225,8 @@ export function bindControls(canvas,restart) {
       } else if (stats.textContent) stats.textContent = ''
       zoom = view[12]
       document.body.classList.toggle('play',view[7] === 0)
-      document.body.classList.toggle('scoped',zoom > .6)
+      document.body.classList.toggle('scoped',zoom > .6 && !launch)
+      byId('reticle').hidden = launch
       const pressed = String(zoom > .6)
       if (scope.getAttribute('aria-pressed') !== pressed) scope.setAttribute('aria-pressed',pressed)
       if (remaining.lastChild.textContent !== String(view[11])) remaining.lastChild.textContent = view[11]

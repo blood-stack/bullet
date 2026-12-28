@@ -83,6 +83,23 @@ test "model projectile keeps a smooth machined silhouette at chase distance" {
     assert points >= 96
 }
 
+test "spent brass has a narrower neck, dark mouth and flared rim" {
+    let m = mesh()
+    geometry(mut m,30)
+    let neck = 0.0f32
+    let body = 0.0f32
+    let rim = 0.0f32
+    let open = false
+    for v in m.vertices {
+        if v.z < -0.035 { neck = neck.max(v.x) }
+        else if v.z > 0.042 { rim = rim.max(v.x) }
+        else { body = body.max(v.x) }
+        if v.z < -0.043 && v.rgba >> 24 != 8 { open = true }
+    }
+    assert open && neck > 0.0 && neck < body*0.8 && body < rim
+    assert m.indices.len() <= 1200*3
+}
+
 test "model ruins exclude neon towers and keep rubble below the firing lane" {
     let m = mesh()
     for i in 0i32..8i32 {

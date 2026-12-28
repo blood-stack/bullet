@@ -50,6 +50,24 @@ test "lethal shots freeze play, retain victim, support skip and block double fir
     assert sample(g, 1.0).actors[1].z > z
 }
 
+test "chase keeps the camera behind the round and the projectile in frame until impact" {
+    for pitch in [0.0f32,-0.0205] {
+        let g = ready()
+        advance(mut g,Input { fire: 1.0, pitch })
+        ticks(mut g,12)
+        for _ in 12..32 {
+            let v = sample(g,1.0)
+            let round = v.bullet.sub(v.eye)
+            let lens = v.look.sub(v.eye).normalize_or_zero()
+            assert v.phase == 2 && v.impact < 0.0
+            assert round.dot(v.direction) > 0.0
+            assert round.normalize_or_zero().dot(lens) > 0.96
+            ticks(mut g,1)
+        }
+        assert sample(g,1.0).impact >= 0.0
+    }
+}
+
 test "aim keeps torso, leads moving head and compensates drop" {
     let body = ready()
     advance(mut body, Input { pitch: -0.0205, fire: 1.0 })

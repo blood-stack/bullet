@@ -37,6 +37,12 @@ pub fn count(group: i32, v: View) -> i32 {
         for id in 0i32..v.actors.len().to_i32() { if draws(group,v,id) { n += 1 } }
         return n
     }
+    if group == 33 {
+        if v.departure >= 0.0 && v.departure < 0.68 { return if v.quality < 2 { 14 } else { 6 } }
+        if v.phase == 0 && v.impact >= 0.0 { return if v.quality < 2 { 20 } else { 8 } }
+        return 0
+    }
+    if v.departure >= 0.0 && (group == 24 || group >= 28) { return 1 }
     if group < 28 {
         if !cinematic(v) { return 0 }
         if group == 24 { return if v.impact < 0.0 { 1 } else { 0 } }
@@ -46,7 +52,7 @@ pub fn count(group: i32, v: View) -> i32 {
         return if v.quality > 0 { n/2 } else { n }
     }
     if v.phase != 0 || v.scope > 0.78 { return 0 }
-    if group == 30 && (v.bolt < 0.33 || v.bolt > 0.91) { return 0 }
+    if group == 30 && (v.shot > 0 || v.bolt < 0.33 || v.bolt > 0.91) { return 0 }
     1
 }
 
@@ -107,6 +113,56 @@ priv fn creature_pose(group: i32, index: i32, v: View) -> [f32;16] {
     pose(root.add(turn.mul_vec3(pivot)),r,scale)
 }
 
+priv fn along(dir: math.Vec3) -> math.Mat3 {
+    let right = dir.cross(math.Vec3.Y).normalize_or_zero()
+    math.Mat3 { x_axis: right, y_axis: right.cross(dir), z_axis: dir.scale(-1.0) }
+}
+
+priv fn launch_pose(group: i32, v: View) -> [f32;16] {
+    let r = along(v.direction)
+    let u = v.departure
+    if group == 24 {
+        let scale = 0.48+0.52*u
+        return pose(v.bullet,r.mul(math.Mat3.from_rotation_z(u*9.4)),unit().scale(scale))
+    }
+    if group == 30 {
+        let p = math.Vec3.new(0.07+0.41*u,0.05+0.89*u-0.88*u*u,-0.29-0.31*u)
+        let spin = math.Mat3.from_rotation_y(u*1.9).mul(math.Mat3.from_rotation_x(u*9.0))
+        return pose(v.origin.add(r.mul_vec3(p)),r.mul(spin),unit().scale(1.55))
+    }
+    // The imported bore sits 43 mm below the optic's mounting plane.
+    let kick = u/(0.12+u)
+    let p = math.Vec3.new(0.0,if v.imported { 0.043 } else { 0.0 },0.095*kick)
+    if group == 29 { p.z += 0.11*u }
+    pose(v.origin.add(r.mul_vec3(p)),r.mul(math.Mat3.from_rotation_x(0.046*kick)),unit())
+}
+
+priv fn spark_pose(i: i32, v: View) -> [f32;16] {
+    let muzzle = v.departure >= 0.0
+    let u = if muzzle { v.departure/0.68 } else { v.impact/0.26 }
+    let seed = ((i*59+13)%97).to_f32()/97.0
+    let (s,c) = std.f32.sin_cos(i.to_f32()*2.399963+v.shot.to_f32())
+    let start = if muzzle { v.origin.add(v.direction.scale(1.047)) } else { v.hit }
+    let radius = if v.scope > 0.0 { 0.009f32 } else { 0.045f32 }
+    let size = if muzzle { 0.24f32 } else { v.origin.distance(v.hit)*radius }
+    // One long glint skips along the reflection, ahead of the falling chips.
+    if !muzzle && i == 0 {
+        let fade = 1.0-u
+        let p = start.add(v.direction.scale(size*(0.24+3.1*u*(2.0-u))))
+        return pose(p,along(v.direction),math.Vec3.new(0.068,0.068,0.62).scale(size*fade))
+    }
+    let spread = if muzzle { 0.64f32 } else { 1.55f32 }
+    let dir = along(v.direction).mul_vec3(math.Vec3.new(c*spread,s*spread,-1.0)).normalize_or_zero()
+    if !muzzle {
+        dir = dir.sub(v.normal.scale(2.0*dir.dot(v.normal).min(0.0)))
+    }
+    let travel = u*(2.0-u)*(0.45+seed)
+    let fall = if muzzle { 0.0f32 } else { 0.54*u*u }
+    let p = start.add(dir.scale(travel*size)).sub(math.Vec3.Y.scale(fall*size))
+    let width = size*(1.0-u)*((if v.quality < 3 { 0.027f32 } else { 0.043f32 })+seed*0.016)
+    pose(p,along(dir),math.Vec3.new(width,width,width*(5.0+8.0*seed)))
+}
+
 priv fn weapon_pose(group: i32, v: View) -> [f32;16] {
     let width = if v.aspect < 1.0 { v.aspect } else { 1.0f32 }
     let load = std.f32.sin(v.reload*3.141593)
@@ -131,10 +187,7 @@ priv fn weapon_pose(group: i32, v: View) -> [f32;16] {
 
 priv fn impact_pose(group: i32, i: i32, v: View) -> [f32;16] {
     if group == 24 {
-        let back = v.direction.scale(-1.0)
-        let right = math.Vec3.Y.cross(back).normalize_or_zero()
-        let basis = math.Mat3 { x_axis: right, y_axis: back.cross(right), z_axis: back }
-        return pose(v.bullet,basis.mul(math.Mat3.from_rotation_z(v.time*47.0)),unit())
+        return pose(v.bullet,along(v.direction).mul(math.Mat3.from_rotation_z(v.time*47.0)),unit())
     }
     // An initial burst decelerates into suspended droplets while the lens closes in.
     let t = v.impact/(0.042+v.impact) + v.impact*0.24
@@ -177,6 +230,8 @@ pub fn transform(group: i32, i: i32, v: View) -> [f32;16] {
     if group < 8 { return city_pose(group,i) }
     if v.imported && (group == 10 || group == 11) { return growth_pose(group,i) }
     if group < 24 { return creature_pose(group,i,v) }
+    if group == 33 { return spark_pose(i,v) }
+    if v.departure >= 0.0 { return launch_pose(group,v) }
     if group < 28 { return impact_pose(group,i,v) }
     weapon_pose(group,v)
 }

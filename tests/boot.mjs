@@ -11,6 +11,7 @@ test('silent until input, then one report and one impact per shot',()=>{
   const play = audio((...args)=>events.push(args))
   play(view)
   assert.equal(events.length,0)
+  view[7] = 2
   view[29] = 1
   play(view)
   play(view)
@@ -18,6 +19,13 @@ test('silent until input, then one report and one impact per shot',()=>{
   play(view)
   play(view)
   assert.equal(events.length,2)
+  view[7] = 0
+  view[28] = -1
+  view[29]++
+  play(view)
+  view[28] = .01
+  play(view)
+  assert.deepEqual(events.map(([name])=>name),['shot','impact','shot'],'stone never plays the victim impact')
 })
 
 test('entry, modules and Wasm fit the compressed budget and resolve from subpaths',()=>{

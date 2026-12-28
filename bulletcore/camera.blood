@@ -5,11 +5,31 @@ priv fn ease(t: f32) -> f32 {
     x*x*(3.0-2.0*x)
 }
 
+// Track the first metre from the side, then join the chase without extending the replay.
+priv fn departure(g: Game, mut v: View, age: f32) {
+    let u = age/0.20
+    let dir = g.launch.normalize_or_zero()
+    let side = dir.cross(math.Vec3.Y).normalize_or_zero()
+    let up = side.cross(dir)
+    let track = ease((u-0.44)/0.56)
+    v.departure = u
+    v.direction = dir
+    v.bullet = v.origin.add(dir.scale(1.08+0.45*u+0.12*u*u))
+    let focus = v.origin.add(dir.scale(0.78+0.12*u)).add(up.scale(0.095))
+    let eye = focus.add(side.scale(1.41-0.14*u)).sub(dir.scale(0.64)).sub(up.scale(0.04))
+    v.look = focus.lerp(v.bullet.add(dir.scale(0.035)),track)
+    v.eye = eye.lerp(v.bullet.add(side.scale(0.84)).sub(dir.scale(0.41)).add(up.scale(0.13)),track)
+    v.fov = 49.0-11.0*track
+}
+
 priv fn chase(g: Game, mut v: View) {
     let elapsed = v.time-0.52
-    let u = bounded(v.time/0.52,0.0,1.0)
+    let opening = v.phase == 1
+    let u = bounded(if opening { v.time/0.52 } else { (v.time-0.20)/0.32 },0.0,1.0)
+    if !opening { u *= u*(2.0-u) }
     // Decelerate the actual flight hard enough to hold the last metre in frame.
-    let t = g.flight*(1.0-0.976*(1.0-u)*(1.0-u))
+    let start = if opening { g.flight*0.024 } else { 1.83f32/420.0 }
+    let t = g.flight-(g.flight-start)*(1.0-u)*(1.0-u)
     let tip = trajectory(g.frame.eye,g.launch,t)
     let dir = g.launch.sub(math.Vec3.Y.scale(9.81*t)).normalize_or_zero()
     let side = dir.cross(math.Vec3.Y).normalize_or_zero()
@@ -17,16 +37,22 @@ priv fn chase(g: Game, mut v: View) {
     v.direction = dir
     v.bullet = tip.sub(dir.scale(0.18))
     v.impact = if elapsed >= 0.0 { elapsed } else { -1.0 }
-    v.scope = 0.0
     let orbit = ease((v.time-0.33)/0.235)
     let zoom = ease((elapsed+0.01)/0.24)
     let follow = v.bullet.add(side.scale(0.84-0.18*u)).sub(dir.scale(0.41-0.3*u)).add(up.scale(0.13-0.28*u))
     let angle = 0.69-0.45*elapsed
     let radius = 3.85-0.72*zoom
-    let close = v.hit.add(side.scale(std.f32.sin(angle)*radius))
+    // Orbit the moving tip until contact. Blending toward the distant victim
+    // too soon puts the camera in front of the projectile.
+    let anchor = if elapsed >= 0.0 { v.hit } else { tip }
+    let close = anchor.add(side.scale(std.f32.sin(angle)*radius))
         .sub(dir.scale(std.f32.cos(angle)*radius)).add(up.scale(0.32*zoom-0.24))
     v.eye = follow.lerp(close,orbit)
-    let focus = v.hit.add(dir.scale(0.38)).add(up.scale(if v.head { 0.12 } else { 0.28 }))
+    if elapsed > 0.0 {
+        let kick = elapsed/0.042
+        v.eye = v.eye.sub(up.scale(0.16*kick*std.f32.exp(1.0-kick)))
+    }
+    let focus = anchor.add(dir.scale(0.38)).add(up.scale(if v.head { 0.12 } else { 0.28 }))
     v.look = v.bullet.add(dir.scale(0.035)).lerp(focus,ease((v.time-0.405)/0.11))
     v.fov = 38.0+4.0*orbit-15.0*zoom
 }
@@ -50,7 +76,20 @@ pub fn sample(g: Game, alpha: f32) -> View {
             v.actors[i] = q
         }
     }
-    if v.phase == 1 || v.phase == 2 { chase(g,mut v) }
+    if v.phase == 1 || v.phase == 2 {
+        v.scope = 0.0
+        if v.phase == 2 && v.time < 0.20 { departure(g,mut v,v.time) }
+        else { chase(g,mut v) }
+    } else if v.phase == 0 && g.flight >= 0.0 && g.cycle > 0 {
+        let age = ((43-g.cycle).to_f32()+a).max(0.0)/60.0
+        let impact = age-0.20-g.flight*0.45
+        if age < 0.20 { departure(g,mut v,age) }
+        else if g.flight > 0.0 && impact >= 0.0 && impact < 0.26 {
+            let incoming = g.launch.sub(math.Vec3.Y.scale(9.81*g.flight)).normalize_or_zero()
+            v.direction = incoming.sub(v.normal.scale(2.0*incoming.dot(v.normal)))
+            v.impact = impact
+        }
+    }
     if v.phase == 3 || v.phase == 4 {
         let lift = ease(v.time/0.86)
         v.scope = 0.0

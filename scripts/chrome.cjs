@@ -53,6 +53,28 @@ async function shot(page,name) {
   await page.screenshot({path:out+name+'.png',scale:'css'})
 }
 
+async function shotEffects(page,prefix) {
+  // Seek from the opening so even frames shorter than a browser screenshot are reproducible.
+  for (const [name,ticks,pitch,scope] of [
+    ['launch',6,0,0],['brass',8,-.13,1],['ricochet',22,-.13,1],['clear',45,-.13,1]
+  ]) {
+    const v = await page.evaluate(({ticks,pitch,scope})=>{
+      bullet.seek(ticks,[0,0,0,pitch,1,scope])
+      return Array.from(bullet.view)
+    },{ticks,pitch,scope})
+    assert.equal(v[29],1)
+    assert.equal(v[7],pitch===0 ? 2 : 0)
+    if (ticks<=8) {
+      assert.ok(v[19]<-.5 && v[19]>-4,'projectile clearing the muzzle')
+      assert.equal(await page.locator('#scopeView').isVisible(),false)
+    } else {
+      assert.equal(v[12],1,'scope restored after launch')
+      assert.equal(v[28]>=0,name==='ricochet')
+    }
+    await shot(page,prefix+name)
+  }
+}
+
 async function desktop(page) {
   await page.waitForFunction(()=>bullet.handoff!==undefined)
   const timing = await page.evaluate(()=>({cold:bullet.cold,impact:bullet.impact,handoff:bullet.handoff}))
@@ -63,6 +85,7 @@ async function desktop(page) {
     await page.waitForTimeout(220)
     await shot(page,name)
   }
+  await shotEffects(page,'')
   await page.evaluate(()=>{bullet.reset();bullet.paused=false})
   await page.waitForFunction(()=>bullet.view[7]===0 && bullet.view[13]===0)
   const x = await page.evaluate(()=>bullet.view[0])
@@ -82,7 +105,7 @@ async function desktop(page) {
   await page.evaluate(()=>{bullet.seek(120);bullet.paused=false})
   await page.mouse.click(900,510)
   await page.waitForFunction(()=>bullet.view[7]===2 && bullet.view[28]>=0)
-  assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[4,4,1])
+  assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[4,5,1])
   await shot(page,'lethal')
   await page.keyboard.press('Escape')
   const menu = page.locator('#settings')
@@ -110,14 +133,15 @@ async function desktop(page) {
   await page.locator('#resume').click()
   await page.waitForFunction(()=>bullet.view[13]===0)
   await page.keyboard.press('r')
-  await page.waitForFunction(()=>bullet.view[14]>0)
-  await page.waitForFunction(()=>bullet.view[10]===5)
+  await page.waitForFunction(t=>bullet.view[9]>t+.1,await page.evaluate(()=>bullet.view[9]))
+  assert.deepEqual(await page.evaluate(()=>[bullet.view[10],bullet.view[14],bullet.view[29]]),[5,0,1])
   await page.evaluate(()=>{document.querySelector('canvas').requestPointerLock=undefined})
   const look = await page.evaluate(()=>bullet.view[3])
   await page.mouse.down()
   await page.mouse.move(1170,540,{steps:6})
   await page.mouse.up()
-  await page.waitForFunction(x=>bullet.view[3]>x+.03,look)
+  // Drain the last drag delta before measuring a separate hover movement.
+  await page.waitForFunction(x=>bullet.view[3]>x+.03 && bullet.input[2]===0,look)
   assert.equal(await page.evaluate(()=>bullet.view[10]),5)
   const beforeHover = await page.evaluate(()=>bullet.view[3])
   await page.evaluate(()=>{bullet.control=input=>{if(input[2]<0) bullet.turn=input[2]}})
@@ -145,7 +169,7 @@ async function desktop(page) {
   await sound.click()
   await page.waitForFunction(()=>window.soundContext.state==='suspended')
   assert.equal(await sound.getAttribute('aria-pressed'),'false')
-  pass('Desktop pause, settings, volume, lethal camera, scope toggle, hover, movement, reload, skip, drag fallback')
+  pass('Desktop launch, brass, ricochet, pause, settings, volume, lethal camera, scope, hover, movement, unlimited rounds, drag fallback')
 }
 
 async function graphics(page) {
@@ -198,8 +222,8 @@ async function mobile(browser) {
     assert.ok(await page.locator('#settings').isVisible())
     await page.locator('#resume').tap()
     const settings=page.locator('#quality')
-    const area=await settings.boundingBox()
-    assert.ok(area && area.height>=48 && area.width>=48 && area.x>85 && area.x+area.width<width-49)
+    const area=await page.locator('label#graphics:has(#quality)').boundingBox()
+    assert.ok(area && area.height>=48 && area.width>=48 && area.x>85 && area.x+area.width<width-49,JSON.stringify(area))
     const sound = page.locator('#sound')
     await sound.tap()
     await page.waitForFunction(()=>window.soundContext?.state==='running')
@@ -210,9 +234,11 @@ async function mobile(browser) {
     assert.equal(await page.evaluate(()=>bullet.view[10]),5)
     await settings.selectOption('auto')
     const points={}
-    for (const [id,selector] of ['stick','scope','fire','reload'].entries()) {
+    assert.equal(await page.locator('#reload,#ammo').count(),0)
+    for (const [id,selector] of ['stick','scope','fire'].entries()) {
       const b = await page.locator('#'+selector).boundingBox()
-      assert.ok(b && b.width>=48 && b.height>=48 && b.x>=0 && b.y>=0 &&
+      const min = selector==='fire' ? 96 : 70
+      assert.ok(b && b.width>=min && b.height>=min && b.x>=0 && b.y>=0 &&
         b.x+b.width<=width+1 && b.y+b.height<=height+1,selector+JSON.stringify(b))
       points[selector] = {id:id+1,x:b.x+b.width/2,y:b.y+b.height/2}
     }
@@ -236,10 +262,16 @@ async function mobile(browser) {
     assert.ok(Math.abs(pitch - .49875*Math.PI/180)<.0001, 'scoped swipe radians '+pitch)
     assert.equal(await page.evaluate(()=>bullet.view[12]),1,'scope must stay on during swipe')
     await dispatch('touchStart',stick,finger,points.fire)
-    await page.waitForFunction(()=>bullet.view[10]===4)
+    await page.waitForFunction(()=>bullet.view[29]===1)
+    assert.equal(await page.evaluate(()=>bullet.view[10]),5)
     await dispatch('touchEnd')
     await page.waitForFunction(()=>!document.querySelector('#stick i').style.transform)
     assert.equal(await page.evaluate(()=>scrollX+scrollY),0)
+    if (width===390) {
+      await page.evaluate(()=>{bullet.seek(120)})
+      await settings.selectOption('low')
+      await shotEffects(page,'phone-')
+    }
     pass(width,height,'simultaneous scoped aim, move, fire')
     await page.close()
   }

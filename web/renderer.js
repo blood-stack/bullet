@@ -29,6 +29,31 @@ function camera(v) {
   return [-z,0,x, -x*y,h/length,-z*y, dx/length,y,dz/length]
 }
 
+// Group 24 spins around local Z and grows as it clears the bore. Project its
+// actual end caps in framebuffer pixels so the wake also fits portrait screens.
+export function projectWake(frame,basis,w,h,f,muzzle) {
+  const {view:v,scene,instances:m}=frame
+  if (!scene[24*4+3]) return null
+  const j=scene[24*4+2]*16
+  function project(x,y,z) {
+    const dot=i=>basis[i]*(x-v[0])+basis[i+1]*(y-v[1])+basis[i+2]*(z-v[2])
+    const scale=.5*h*f/Math.max(.045,dot(6))
+    return [w*.5+dot(0)*scale,h*.5+dot(3)*scale,scale]
+  }
+  const cap=z=>project(m[j+12]+z*m[j+8],m[j+13]+z*m[j+9],m[j+14]+z*m[j+10])
+  const [x,y,scale]=cap(.18), [tx,ty]=cap(-.18)
+  const radius=.054*scale*Math.hypot(m[j+8],m[j+9],m[j+10])
+  const span=Math.hypot(x-tx,y-ty)
+  if (radius<1 || span<radius) return null
+  let length=radius*11
+  if (muzzle) {
+    const [mx,my]=project(...muzzle)
+    length=Math.min(length,((mx-x)*(x-tx)+(my-y)*(y-ty))/span)
+    if (length<1) return null
+  }
+  return {base:[x,y],tip:[tx,ty],radius,length}
+}
+
 export function createRenderer(canvas,maps) {
   const gl = canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'})
   if (!gl) throw Error('WebGL2 unavailable')
@@ -128,8 +153,8 @@ export function createRenderer(canvas,maps) {
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Incomplete scene framebuffer')
     }
     const v = frame.view, rows = frame.scene, aspect = w/h, basis = camera(v)
-    const f = Math.min(1,aspect/(v[7]===0 ? .75 : 1))/Math.tan(v[6]*Math.PI/360)
-    const cinema = v[7]===1 || v[7]===2
+    const cinema = frame.launch || v[7]===1 || v[7]===2
+    const f = Math.min(1,aspect/(v[7]===0 && !frame.launch ? .75 : 1))/Math.tan(v[6]*Math.PI/360)
     const flash = v[28]<0 ? 0 : Math.exp(-v[28]*21)
     gl.clear(gl.DEPTH_BUFFER_BIT)
     for (const pass of [clouds,world]) {
@@ -157,14 +182,27 @@ export function createRenderer(canvas,maps) {
     }
     gl.uniform1f(world.time,v[9]+v[8])
     gl.uniform3f(world.eye,v[0],v[1],v[2])
-    gl.uniform3f(world.hit,v[23],v[24],v[25])
-    gl.uniform1f(world.flash,flash)
+    let bore
+    if (frame.launch) {
+      const gun = rows[28*4+2]*16, m = frame.instances
+      const muzzle = i=>m[gun+12+i]-.043*m[gun+4+i]-1.047*m[gun+8+i]
+      const x=muzzle(0), y=muzzle(1), z=muzzle(2)
+      bore=[x,y,z]
+      const flare = .026*Math.max(0,1-3*Math.hypot(v[17]-x,v[18]-y,v[19]-z))
+      gl.uniform3f(world.hit,x,y,z)
+      gl.uniform4f(world.flash,flare,flare*.35,flare*.07,.009)
+    } else {
+      gl.uniform3f(world.hit,v[23],v[24],v[25])
+      if (cinema) gl.uniform4f(world.flash,1.35*flash,.085*flash,.011*flash,.16)
+      else gl.uniform4f(world.flash,.62*flash,.26*flash,.06*flash,.12)
+    }
     gl.uniform1f(world.focus,Math.hypot(v[3]-v[0],v[4]-v[1],v[5]-v[2])+.55)
     gl.uniform1i(world.weapon,0)
     gl.uniform1f(world.nearZ,.045)
     gl.enable(gl.DEPTH_TEST)
     gl.enable(gl.CULL_FACE)
-    for (let i=0; i<28; i++) if (i!==23) batch(rows,i)
+    for (let i=0; i<(frame.launch ? 32 : 28); i++) if (i!==23) batch(rows,i)
+    batch(rows,33)
     gl.enable(gl.BLEND)
     gl.depthMask(false)
     batch(rows,23)
@@ -172,7 +210,7 @@ export function createRenderer(canvas,maps) {
     gl.depthMask(true)
     gl.disable(gl.BLEND)
 
-    if (rows[28*4+3]) {
+    if (!frame.launch && rows[28*4+3]) {
       const gun = 1/Math.tan(50*Math.PI/360)
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.uniformMatrix3fv(world.basis,false,[1,0,0,0,1,0,0,0,-1])
@@ -180,7 +218,6 @@ export function createRenderer(canvas,maps) {
       gl.uniform1f(world.nearZ,.009)
       gl.uniform3f(world.eye,0,0,0)
       gl.uniform1i(world.weapon,1)
-      gl.uniform1f(world.flash,0)
       for (let i=28; i<32; i++) batch(rows,i)
     }
     gl.disable(gl.CULL_FACE)
@@ -191,9 +228,14 @@ export function createRenderer(canvas,maps) {
     if (quality<3) gl.generateMipmap(gl.TEXTURE_2D)
     gl.useProgram(finish.id)
     gl.uniform1i(finish.quality,quality)
-    gl.uniform1f(finish.flash,flash)
+    gl.uniform1f(finish.flash,cinema ? flash : 0)
     gl.uniform1i(finish.cinema,+cinema)
-    gl.uniform1f(finish.chase,cinema && v[28]<0 ? 1 : 0)
+    gl.uniform1f(finish.chase,frame.launch ? .28 : cinema && v[28]<0 ? 1 : 0)
+    const wake=projectWake(frame,basis,w,h,f,bore)
+    if (wake) {
+      gl.uniform4f(finish.roundEnds,...wake.base,...wake.tip)
+      gl.uniform3f(finish.wake,wake.radius,wake.length,v[9]+v[8])
+    } else gl.uniform3f(finish.wake,0,0,0)
     const dx=v[23]-v[0], dy=v[24]-v[1], dz=v[25]-v[2]
     const dot = i => basis[i]*dx+basis[i+1]*dy+basis[i+2]*dz
     const scale = flash ? .5*f/Math.max(.01,dot(6)) : 0

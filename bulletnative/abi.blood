@@ -1,7 +1,7 @@
 namespace bulletnative
 
 priv const SCENE: u32 = 512
-priv const GROUPS: u32 = 33
+priv const GROUPS: u32 = 34
 priv const BOUNDS: u32 = 1056
 priv const STATE: u32 = 2048
 priv const INSTANCES: u32 = STATE + 8192
@@ -38,6 +38,8 @@ fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
             let start = m.vertices.len()
             if group == 32 {
                 bulletcore.part(mut m,0,0.0,0.0,0.0, 0.011,0.15,0.011,0.0,0.0,0.16,0xcf9177,12)
+            } else if group == 33 {
+                bulletcore.part(mut m,6,0.0,0.0,0.0,1.0,1.0,1.0,1.570796,0.0,0.0,0xffbc56,3)
             } else if size == 0 { bulletcore.geometry(mut m,group) }
             else {
                 offset = unpack_group(mut m,src,offset,size)
@@ -87,7 +89,7 @@ fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
         v.aspect = aspect
         v.quality = quality
         v.imported = ptr<u32>(base,52).read() > 0
-        if v.phase == 0 && aspect > 1.0 {
+        if v.phase == 0 && v.departure < 0.0 && aspect > 1.0 {
             v.fov = v.fov*(1.0-0.15*(aspect-1.0).min(1.0))
         }
         ptr<[f32;32]>(base,96).write(bulletcore.packed(v))

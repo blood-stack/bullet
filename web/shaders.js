@@ -123,7 +123,7 @@ in vec3 p, n, local, pigment;
 in vec2 st;
 flat in int material;
 uniform vec3 eye, hit;
-uniform float flash;
+uniform vec4 flash;
 uniform bool weapon;
 uniform float focus;
 uniform highp sampler2DArray surfaces, normals;
@@ -268,9 +268,13 @@ void main() {
       float strip = pow(max(0.,1.-abs(r.y-.52)),30.);
       float rim = pow(max(0.,1.-abs(r.x+.57)),22.);
       if (m==8) {
-        float groove = .87 + .13*sin(local.z*1990.+grain*.87);
-        light = (.26*light+base*(.13+.2*N.y))*groove;
-        light += vec3(1.,.63,.28)*(strip*1.6+rim*.32+.5*max(0.,r.y));
+        // Fade subpixel lathe marks as the camera pulls away.
+        float cut = local.z*1990.;
+        float groove = .89+.11*sin(cut+grain*.87)*(1.-smoothstep(1.4,3.14,fwidth(cut)));
+        light = .26*light+base*(.13+.2*N.y);
+        light += vec3(1.,.57,.24)*(strip*1.6+rim*.32+.5*max(0.,r.y));
+        light *= groove;
+        light += vec3(.93,.33,.09)*.29*exp(-abs(r.y+.76)*38.);
         light += vec3(.99,.67,.4)*.13*pow(max(0.,1.-abs(r.y+.46)),10.);
       } else {
         light *= vec3(.4,.70,.79)*(.56+1.4*texel.g);
@@ -336,7 +340,7 @@ void main() {
   }
   if (!weapon) {
     vec3 delta = p-hit;
-    light += vec3(1.,.063,.008)*flash*1.35/(.16+dot(delta,delta));
+    light += flash.rgb/(flash.a+dot(delta,delta));
     float fog = 1.-exp(-max(dist-12.,0.)*.0032);
     if (m==3 || m==24 || hero) fog *= .24;
     vec3 mist = haze(-V);
@@ -359,10 +363,47 @@ uniform sampler2D scene;
 uniform float flash, chase;
 uniform bool cinema;
 uniform vec2 center;
+uniform vec4 roundEnds;
+uniform vec3 wake; // radius, clear length (pixels), simulation seconds
 vec3 decode(vec3 c) { return c*c*4.; }
 vec3 glow(vec2 d,float mip) {
   vec3 c = decode(textureLod(scene,uv+d,mip).rgb);
   return max(c-.21,vec3(0.));
+}
+vec3 flight(vec3 image) {
+  vec2 axis = roundEnds.xy-roundEnds.zw;
+  float span = length(axis);
+  axis /= span;
+  vec2 normal = vec2(-axis.y,axis.x);
+  vec2 p = (gl_FragCoord.xy-roundEnds.xy)*mat2(axis,normal)/wake.x;
+  float reach = wake.y/wake.x;
+  float age = p.x/reach;
+  float side = abs(p.y);
+  float aa = 1./wake.x;
+  // Refract the backdrop at the bow wave, leaving the copper jacket sharp.
+  float nose = p.x+span/wake.x+.13;
+  if (nose>0. && nose<7. && side<5.) {
+    float band = side-sqrt(nose*(.91+.14*nose));
+    float fade = smoothstep(.05,.65,nose)*(1.-smoothstep(1.3,6.8,nose));
+    float arc = fade*exp(-abs(band)*6.);
+    if (quality<3 && arc>.01) {
+      vec2 shift = normal*sign(p.y)*(.13*wake.x)/vec2(textureSize(scene,0));
+      image = mix(image,decode(textureLod(scene,uv+shift,1.).rgb),arc*.65);
+    }
+    image += vec3(.21,.083,.036)*arc*exp(-abs(band)*15.);
+  }
+  if (side>2.5 || p.x<-.5 || age>1.) return image;
+  float fade = smoothstep(0.,1.8,reach)*(1.-smoothstep(.08,1.,age));
+  float t = wake.z*28.;
+  float wave = noise(vec2(p.x*1.6-t,p.y*3.))-.5;
+  float d = abs(p.y+.16*wave*age);
+  float width = .126-.10*age+.055*wave;
+  float core = exp(-d/max(width,aa));
+  float halo = exp(-side*2.8);
+  float twist = .41*sin(1.8*p.x-1.6*t+.65*wave)*(1.-age);
+  float thread = exp(-abs(p.y-twist-.21*wave)/(.026+aa));
+  vec3 light = vec3(3.,1.32,.32)*core+ember*(.34*halo+.30*thread);
+  return image+light*fade*smoothstep(-.22,.05,p.x);
 }
 void main() {
   vec2 delta = uv-center;
@@ -390,8 +431,10 @@ void main() {
   if(rush>.001 && quality<4) {
     vec3 streak = vec3(0.);
     for (int i=1;i<=5;i++) streak += decode(textureLod(scene,uv-delta*rush*float(i)*.2,0.).rgb);
-    image = mix(image,streak*.2,smoothstep(.09,.47,length(delta))*.84);
+    float blur = smoothstep(.09,.47,length(delta))*.84;
+    image = mix(image,streak*.2,wake.x>0. ? blur*source.a : blur);
   }
+  if (wake.x>0.) image=flight(image);
   image += flash*vec3(.51,.035,.007)*exp(-length(delta)*4.);
   vec2 q = uv*2.-1.;
   image *= 1.-.35*dot(q,q);

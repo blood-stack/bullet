@@ -25,6 +25,9 @@ pub struct View {
     pub ammo: i32 = 5, pub alive: i32 = 5
     pub scope: f32 = 0.0, pub bolt: f32 = 0.0, pub reload: f32 = 0.0
     pub recoil: f32 = 0.0, pub walk: f32 = 0.0
+    pub origin: math.Vec3 = math.Vec3.ZERO
+    pub normal: math.Vec3 = math.Vec3.ZERO
+    pub departure: f32 = -1.0
     pub bullet: math.Vec3 = math.Vec3.ZERO
     pub direction: math.Vec3 = math.Vec3.NEG_Z
     pub hit: math.Vec3 = math.Vec3.ZERO
