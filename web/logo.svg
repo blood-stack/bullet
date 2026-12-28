@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80">
+  <defs>
+    <linearGradient id="bone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1d6"/>
+      <stop offset=".38" stop-color="#f6d1a1"/>
+      <stop offset=".72" stop-color="#cd925f"/>
+      <stop offset="1" stop-color="#8f4b2a"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6d1a1"/>
+      <stop offset=".5" stop-color="#d49a5e"/>
+      <stop offset="1" stop-color="#743017"/>
+    </linearGradient>
+    <filter id="stone" x="-6%" y="-18%" width="112%" height="142%">
+      <feTurbulence type="fractalNoise" baseFrequency=".09 .21" numOctaves="3" seed="11" result="noise"/>
+      <feColorMatrix in="noise" values="0 0 0 0 .28  0 0 0 0 .1  0 0 0 0 .04  0 0 0 .5 0" result="grain"/>
+      <feComposite in="grain" in2="SourceAlpha" operator="in" result="clipped"/>
+      <feBlend in="SourceGraphic" in2="clipped" mode="over"/>
+    </filter>
+  </defs>
+  <g transform="translate(34 38) rotate(45) scale(.18)">
+    <path fill="url(#brass)" stroke="#2b0a05" stroke-width="3" d="M0-190C10-164 38-126 58-74L58 60H-58L-44-60C-28-126-10-164 0-190Z"/>
+    <path fill="#8e431f" stroke="#2b0a05" stroke-width="3" d="M-34 92H34V172H-34Z"/>
+  </g>
+  <path fill="#f33323" stroke="#4a0a05" stroke-width="1.2" d="M40 48C42 53 48 59 48 65A8 8 0 0 1 32 65C32 59 38 53 40 48Z"/>
+  <g filter="url(#stone)">
+    <g fill="url(#bone)" stroke="#2b0a05" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M78 0V1760H555Q747 1760 834.5 1666.5Q922 1573 922 1358V1281Q922 1157 877.5 1080.0Q833 1003 742 979Q861 949 901.5 838.5Q942 728 942 569Q942 398 910.0 270.0Q878 142 794.0 71.0Q710 0 555 0ZM422 1097H494Q543 1097 557.0 1135.0Q571 1173 571 1226V1403Q571 1488 496 1488H422ZM457 310Q594 310 594 440V660Q594 735 571.5 778.5Q549 822 487 822H422V312Q444 310 457 310Z" transform="translate(68 66) scale(.03295 -.03295)"/>
+      <path d="M485 -16Q265 -16 161.0 107.5Q57 231 57 471V1760H399V485Q399 441 404.0 400.5Q409 360 427.0 334.0Q445 308 485 308Q526 308 544.0 333.5Q562 359 566.5 400.0Q571 441 571 485V1760H913V471Q913 231 809.0 107.5Q705 -16 485 -16Z" transform="translate(99.24 66) scale(.03295 -.03295)"/>
+      <path d="M78 0V1760H430V300H792V0Z" transform="translate(130.15 66) scale(.03295 -.03295)"/>
+      <path d="M78 0V1760H430V300H792V0Z" transform="translate(155.92 66) scale(.03295 -.03295)"/>
+      <path d="M78 0V1760H782V1420H436V1077H768V746H436V343H805V0Z" transform="translate(181.69 66) scale(.03295 -.03295)"/>
+      <path d="M229 0V1422H20V1760H790V1422H581V0Z" transform="translate(208.42 66) scale(.03295 -.03295)"/>
+    </g>
+  </g>
+  <g fill="#330906" opacity=".55">
+    <path d="M86 16l5 8-4 4 7 9-3 5 5 7"/>
+    <path d="M117 12l3 6-4 5 3 6"/>
+    <path d="M143 49l6 4-3 5 6 4"/>
+    <path d="M171 18l4 7-3 4 5 6-2 5"/>
+    <path d="M197 38l5 5-3 5 6 4"/>
+    <path d="M219 20l3 7-4 4 5 6"/>
+  </g>
+  <g fill="#8f120a" opacity=".55">
+    <path d="M76 38l12 3 7-2 5 5-9 4-11-2-6-5z"/>
+    <path d="M101 51l10 3 6-1 4 4-7 3-9-2-5-4z"/>
+    <path d="M129 39l11 3 7-2 4 5-8 3-9-2-6-4z"/>
+    <path d="M151 55l9 3 6-1 4 4-7 2-8-2-5-3z"/>
+    <path d="M177 44l11 3 7-2 4 5-8 3-9-2-5-4z"/>
+    <path d="M200 54l10 3 6-1 4 4-8 3-8-2-5-4z"/>
+    <path d="M220 38l11 3 6-2 4 5-8 3-8-2-5-4z"/>
+  </g>
+  <g fill="#c01d10" opacity=".5">
+    <path d="M86 25l8 2 5-1 2 3-6 2-7-1-3-3z"/>
+    <path d="M111 42l9 2 6-1 3 3-6 2-8-1-4-3z"/>
+    <path d="M141 29l7 2 5-1 2 3-5 2-6-1-3-3z"/>
+    <path d="M167 50l8 2 5-1 3 3-6 2-7-1-3-3z"/>
+    <path d="M190 33l8 2 5-1 2 3-6 2-6-1-3-3z"/>
+    <path d="M213 24l7 2 5-1 2 3-5 2-6-1-3-3z"/>
+  </g>
+  <g fill="#cf2113">
+    <path d="M91 65h3v7q0 3-3 3t-3-3v-4q0-2 3-3z"/>
+    <path d="M122 65h3v10q0 3-3 3t-3-3v-7z"/>
+    <path d="M148 65h3v5q0 3-3 3t-3-3v-2q0-2 3-3z"/>
+    <path d="M173 65h2.6v8q0 3-2.6 3t-2.6-3v-5q0-2 2.6-3z"/>
+    <path d="M199 65h3v6q0 3-3 3t-3-3v-3q0-2 3-3z"/>
+    <path d="M225 65h3v9q0 3-3 3t-3-3v-6z"/>
+  </g>
+</svg>

@@ -231,8 +231,17 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   touch-action: pan-y;
 }
 #settings::backdrop { background: radial-gradient(#1a0202e0,#040000f5) }
+#settings .menu-head { margin: 0 0 10px }
+#settings .brand-full {
+  display: block;
+  width: min(240px,100%);
+  height: auto;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 2px 6px #000);
+}
+#settings .brand-compact { display: none; width: 82px; height: 20px }
 #settings h1, #settings h2, #resume { text-transform: uppercase; letter-spacing: .1em }
-#settings h1 { font-size: 23px; margin: 0 0 10px; color: #fff3ec; outline: none; text-shadow: 0 0 18px #ff210066, 0 2px 3px #000 }
+#settings h1 { font-size: 23px; margin: 0; color: #fff3ec; outline: none; text-shadow: 0 0 18px #ff210066, 0 2px 3px #000 }
 #settings h2 { font-size: 12px; margin: 18px 0 6px; color: #ff5a3c; text-shadow: 0 0 10px #ff210044 }
 #settings label { display: flex; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #ff3a2424 }
 #settings input, #preset { margin: 0 0 0 auto; cursor: pointer }
@@ -270,8 +279,15 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   #fire { width: 96px; height: 96px }
   #scope { width: 70px; height: 70px; bottom: calc(var(--bottom) + 166px) }
 }
+@media (max-height: 640px) {
+  #settings .brand-full { display: none }
+  #settings .brand-compact { display: block }
+}
 @media (min-width: 660px) and (max-height: 540px) {
   #settings[open] { display: grid; width: min(84vw,720px); grid-template-columns: 1fr 1fr; column-gap: 26px }
+  #settings .menu-head { display: flex; align-items: center; gap: 14px; margin: 0 }
+  #settings .brand-full { display: none }
+  #settings .brand-compact { display: block }
   #settings h2 { grid-area: 1 / 2; align-self: center; margin: 0 }
   #settings label { grid-column: 1 }
   #settings h2 + label { grid-area: 2 / 2 }

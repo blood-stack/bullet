@@ -61,6 +61,7 @@ const MIME_TYPES = new Map([
   ['.svg', 'image/svg+xml'],
   ['.txt', 'text/plain; charset=utf-8'],
   ['.wasm', 'application/wasm'],
+  ['.webmanifest', 'application/manifest+json'],
   ['.webm', 'video/webm'],
   ['.webp', 'image/webp'],
   ['.woff', 'font/woff'],

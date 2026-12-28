@@ -93,3 +93,10 @@ Which single measured number would have to be wrong for your recommendation to f
 ## 8. Reuse boundaries
 
 This doc records a design decision at `b1962bd`, 2026-12-28. Append a new dated snapshot section if the game palette or menu chrome changes; start a new file if the decision moves from "choose a mark" to "build the icon set". Never let this doc carry secrets, account data or private context; it is public-safe aggregate only.
+
+## 2026-12-28 build snapshot
+
+Direction A shipped: the heavy sniper round with a deliberate blood drop on a `#0c0505` plate. The owner supplied [the logo sheet](../assets/logo-set.png) with target sizes for the browser tab, maskable 512 px icon, 180 px Apple touch icon and the pause-menu wordmark. The mark now lives in `web/favicon.svg` with generated 16, 32, 192, 512 maskable and 180 px PNGs. The pause menu carries a 240 × 80 textured wordmark and switches to an 82 × 20 compact lockup on short or narrow viewports.
+
+The 16 px proof keeps the drop as a solid red pixel cluster. Browser-tab chrome and OS home-screen rendering remain unverified on physical devices.
+

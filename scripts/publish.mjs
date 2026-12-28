@@ -7,7 +7,9 @@ const {values} = parseArgs({options:{verify:{type:'boolean'},plain:{type:'boolea
 const site = '../bloodstack'
 const path = 'plans/prototype/bullet'
 const files = ['index.html','style.css','main.js','runtime.js','controls.js','audio.js','renderer.js','shaders.js',
-  'bullet.wasm','ruins.bin','surfaces.webp','normals.webp','sky.webp','wind.mp3','impact.mp3','social-preview.png']
+  'bullet.wasm','ruins.bin','surfaces.webp','normals.webp','sky.webp','wind.mp3','impact.mp3','social-preview.png',
+  'favicon.svg','favicon-16.png','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-maskable-512.png',
+  'site.webmanifest','logo.svg','logo-compact.svg']
 const source = name => readFileSync((name==='social-preview.png'?'assets/':'web/')+name)
 const root = 'https://bloodstack.dev/bullet'
 if (values.verify) {

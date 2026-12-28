@@ -1,4 +1,4 @@
-import {readFileSync, readdirSync} from 'node:fs'
+import {existsSync, readFileSync, readdirSync} from 'node:fs'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -42,6 +42,28 @@ test('entry, modules and Wasm fit the compressed budget and resolve from subpath
   }
   assert.ok(bytes<=1000000)
   console.log(JSON.stringify({gzip:bytes}))
+})
+
+test('favicon, app icons and manifest resolve from the game subpath',()=>{
+  const html = readFileSync('web/index.html','utf8')
+  assert.match(html,/rel="icon"[^>]*href="\.\/favicon\.svg"/)
+  assert.match(html,/rel="icon"[^>]*href="\.\/favicon-32\.png"/)
+  assert.match(html,/rel="apple-touch-icon"[^>]*href="\.\/apple-touch-icon\.png"/)
+  assert.match(html,/rel="manifest"[^>]*href="\.\/site\.webmanifest"/)
+  assert.match(html,/class="brand-full"[^>]*src="\.\/logo\.svg"/)
+  const manifest = JSON.parse(readFileSync('web/site.webmanifest','utf8'))
+  assert.equal(manifest.start_url,'./')
+  assert.equal(manifest.theme_color,'#0c0505')
+  assert.ok(manifest.icons.some(icon=>icon.sizes==='512x512'&&icon.purpose==='maskable'))
+  for(const icon of manifest.icons) {
+    assert.match(icon.src,/^\.\//)
+    assert.ok(existsSync('web/'+icon.src.slice(2)),icon.src)
+  }
+  for(const [name,size] of [['favicon-16.png',16],['favicon-32.png',32],['icon-192.png',192],['icon-maskable-512.png',512],['apple-touch-icon.png',180]]) {
+    const png = readFileSync('web/'+name)
+    assert.equal(png.readUInt32BE(16),size,name+' width')
+    assert.equal(png.readUInt32BE(20),size,name+' height')
+  }
 })
 
 test('link previews declare the public Bullet artwork without running JavaScript',()=>{

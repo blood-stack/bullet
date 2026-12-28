@@ -38,3 +38,25 @@ Both recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/
 
 - `wind.mp3` uses [Wind by felix.blume](https://github.com/Muges/ambientsounds#sounds). The first 19 seconds are low-pass filtered at 850 Hz and mixed to mono. A two-second equal-power overlap joins the end to the beginning. The 17-second loop uses 16 kHz MP3 at 24 kbps.
 - `impact.mp3` layers Kenney’s [Impact Sounds](https://github.com/Boyquotes/kenney-impact-sounds-for-godot/tree/999dd1684873f8b020a3aa5b26e713da21688924/addons/kenney%20impact%20sounds) clips `impact_punch_heavy_000` and `impact_soft_heavy_000`. The soft hit plays at 75% speed with a 43 ms delay. The mix uses 24 kHz mono MP3 at 80 kbps. Headshots play the mix slower and louder than body hits.
+
+## Brand mark and app icons
+
+The 2026-12-28 sheet [logo-set.png](../assets/logo-set.png) defines the shipped mark: a bone sniper round with a blood drop on a `#0c0505` plate. It is a flat three-colour glyph, so it stays legible when a browser draws it at 16 pixels. The SVG is the source of truth; `scripts/icons.sh` regenerates the raster set with ImageMagick.
+
+| File | Use |
+|---|---|
+| `web/favicon.svg` | Scalable browser tab icon with the rounded plate |
+| `web/favicon-16.png`, `web/favicon-32.png` | Legacy tab sizes |
+| `web/apple-touch-icon.png` | 180 px opaque iOS icon, 70 percent artwork inside the plate |
+| `web/icon-192.png` | Web app manifest icon |
+| `web/icon-maskable-512.png` | Full-bleed maskable icon inside the 409.6 px safe circle |
+| `web/logo.svg` | Textured pause-menu wordmark, 240 × 80 |
+| `web/logo-compact.svg` | Compact landscape header lockup, 82 × 20 |
+
+The wordmark letterforms are outlines from [Anton](https://github.com/googlefonts/AntonFont), licensed under the [SIL Open Font License 1.1](anton-ofl.txt). The outlines are baked into the SVG, so the game loads no font at runtime and makes no third-party asset request. The sheet names the target sizes and the compact header breakpoint; the dialog swaps to the compact lockup on short or narrow viewports.
+
+```sh
+scripts/icons.sh
+scripts/icons.sh --dry-run
+```
+
