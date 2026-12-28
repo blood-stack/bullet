@@ -38,20 +38,16 @@ test "lethal shots freeze play, retain victim, support skip and block double fir
     advance(mut g, Input { fire: 1.0 })
     let v = sample(g, 1.0)
     assert v.head && v.phase == 2 && v.victim == 0
-    assert v.alive == 4 && v.ammo == 4 && !v.actors[0].alive
+    assert v.alive == 4 && v.ammo == 5 && !v.actors[0].alive
     ticks(mut g, 20)
     let later = sample(g, 1.0)
     assert later.clock == v.clock && later.actors[1].x == v.actors[1].x
     advance(mut g, Input { skip: 1.0 })
     advance(mut g, Input { fire: 1.0 })
-    assert sample(g, 1.0).ammo == 4
+    assert sample(g, 1.0).ammo == 5
     let z = sample(g, 1.0).actors[1].z
     ticks(mut g, 50)
     assert sample(g, 1.0).actors[1].z > z
-    advance(mut g, Input { reload: 1.0 })
-    assert sample(g, 1.0).reload > 0.0
-    ticks(mut g, 110)
-    assert sample(g, 1.0).ammo == 5
 }
 
 test "aim keeps torso, leads moving head and compensates drop" {
@@ -66,21 +62,19 @@ test "aim keeps torso, leads moving head and compensates drop" {
     assert h.direction.y > (h.hit.y-9.0)/85.0
 }
 
-test "rooftop limits, zoom, automatic cycling and empty magazine" {
+test "rooftop limits, zoom, automatic cycling and unlimited rounds" {
     let g = ready()
     for _ in 0..300 { advance(mut g, Input { right: 1.0, forward: 1.0, scope: 1.0 }) }
     let v = sample(g, 1.0)
     assert v.eye.x == 12.0 && v.eye.z == -2.0
     assert v.fov > 3.43 && v.fov < 3.45
     advance(mut g, Input { pitch: 0.7 })
-    for _ in 0..5 {
+    for _ in 0..8 {
         advance(mut g, Input { fire: 1.0 })
         ticks(mut g, 48)
     }
-    let empty = sample(g, 1.0)
-    assert empty.ammo == 0 && empty.reload > 0.0
-    ticks(mut g, 100)
-    assert sample(g, 1.0).ammo == 5
+    let rounds = sample(g, 1.0)
+    assert rounds.ammo == 5 && rounds.reload == 0.0
 }
 
 test "sweeps stop at cover and choose first moving contact" {

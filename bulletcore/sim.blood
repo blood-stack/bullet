@@ -11,7 +11,7 @@ pub struct Game {
     launch: math.Vec3 = math.Vec3.ZERO
     flight: f32 = 0.0
     sequence: i32 = 0
-    cycle: i32 = 0, loading: i32 = 0
+    cycle: i32 = 0
 }
 
 fn bounded(x: f32, low: f32, high: f32) -> f32 {
@@ -64,24 +64,17 @@ priv fn step_actors(mut g: Game) {
     }
 }
 
-priv fn rifle(mut g: Game, reload: bool) {
+priv fn rifle(mut g: Game) {
     if g.cycle > 0 { g.cycle -= 1 }
-    if g.loading > 0 {
-        g.loading -= 1
-        if g.loading == 0 { g.frame.ammo = 5 }
-    } else if g.cycle == 0 && (g.frame.ammo == 0 || (reload && g.frame.ammo < 5)) {
-        g.loading = 90
-    }
     g.frame.bolt = if g.cycle > 0 { (45-g.cycle).to_f32()/45.0 } else { 0.0 }
-    g.frame.reload = if g.loading > 0 { (91-g.loading).to_f32()/91.0 } else { 0.0 }
     g.frame.recoil = std.f32.max(0.0,g.frame.recoil-0.08)
 }
 
 priv fn play(mut g: Game, input: Input) {
     g.frame.clock += 1.0/60.0
     step_actors(mut g)
-    rifle(mut g,input.reload > 0.0)
-    g.frame.scope = if input.scope > 0.0 && g.loading == 0 { 1.0 } else { 0.0 }
+    rifle(mut g)
+    g.frame.scope = if input.scope > 0.0 { 1.0 } else { 0.0 }
     g.frame.fov = if g.frame.scope > 0.0 { 3.4378 } else { 27.0 }
     g.yaw = bounded(g.yaw+input.yaw,-1.35,1.35)
     g.pitch = bounded(g.pitch+input.pitch,-1.1,0.9)
@@ -103,9 +96,8 @@ priv fn play(mut g: Game, input: Input) {
         g.pitch = std.f32.atan2(aim.y,std.f32.sqrt(aim.x*aim.x+aim.z*aim.z))
     }
     g.frame.look = g.frame.eye.add(aim)
-    if input.fire > 0.0 && g.cycle == 0 && g.loading == 0 {
+    if input.fire > 0.0 && g.cycle == 0 {
         g.frame.shot += 1
-        g.frame.ammo -= 1
         g.frame.recoil = 1.0
         g.cycle = 44
         fire(mut g,aim,lock)

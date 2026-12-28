@@ -5,12 +5,10 @@ function icon(path) {
 }
 
 export function bindControls(canvas,restart) {
-  const stick = byId('stick'), scope = byId('scope'), ammo = byId('ammo')
-  const remaining = byId('remaining'), reload = byId('reload')
+  const stick = byId('stick'), scope = byId('scope')
+  const remaining = byId('remaining')
   scope.innerHTML = icon('M16 5a11 11 0 1 0 .01 0M16 1v10m0 10v10M1 16h10m10 0h10M15 16h2')
   byId('fire').innerHTML = icon('M4 21L18 7Q23 3 29 3Q29 9 25 14L11 28ZM16 9l7 7M2 24l6 6')
-  reload.innerHTML = icon('M26 13a10.5 10.5 0 1 0 -1 9M26 5v8h-8')
-  ammo.innerHTML = '<i></i>'.repeat(5) + '<b></b>'
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
   const victory = byId('victory')
@@ -55,7 +53,7 @@ export function bindControls(canvas,restart) {
     quality.blur()
   })
   const keys = new Set(), fingers = new Map()
-  let x = 0, y = 0, yaw = 0, pitch = 0, fire = 0, load = 0, skip = 0
+  let x = 0, y = 0, yaw = 0, pitch = 0, fire = 0, skip = 0
   let zoom = 0, scoped = false, drag = null
   let typed = ''
   const locked = () => document.pointerLockElement === canvas
@@ -107,11 +105,10 @@ export function bindControls(canvas,restart) {
       quality.dispatchEvent(new Event('change'))
       return
     }
-    if (!['KeyW','KeyA','KeyS','KeyD','KeyR','Space'].includes(e.code)) return
+    if (!['KeyW','KeyA','KeyS','KeyD','Space'].includes(e.code)) return
     if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return
     keys.add(e.code)
     skip = 1
-    if (e.code === 'KeyR') load = 1
     if (e.code === 'Space') fire = 1
   })
   window.addEventListener('keyup', e => keys.delete(e.code))
@@ -151,7 +148,6 @@ export function bindControls(canvas,restart) {
     fingers.set(e.pointerId,{target,x:e.clientX,y:e.clientY})
     if (target.id === 'fire') fire = 1
     if (target === scope) scoped = !scoped
-    if (target === reload) load = 1
     move(e)
   })
   window.addEventListener('pointermove',move)
@@ -162,7 +158,7 @@ export function bindControls(canvas,restart) {
     for (const pointerId of fingers.keys()) release({pointerId})
     drag = null
     scoped = false
-    yaw = pitch = fire = load = skip = 0
+    yaw = pitch = fire = skip = 0
   }
   window.addEventListener('blur',clearInput)
   function pause() {
@@ -183,7 +179,6 @@ export function bindControls(canvas,restart) {
     if (e.detail || !e.target.closest('button')) return
     skip = 1
     if (e.target === scope) scoped = !scoped
-    else if (e.target === reload) load = 1
     else fire = 1
   })
 
@@ -212,8 +207,8 @@ export function bindControls(canvas,restart) {
     get quality() { return quality.value },
     read() {
       const result = [x+keys.has('KeyD')-keys.has('KeyA'),y+keys.has('KeyW')-keys.has('KeyS'),
-        yaw,pitch,fire,+scoped,load,skip]
-      yaw = pitch = fire = load = skip = 0
+        yaw,pitch,fire,+scoped,0,skip]
+      yaw = pitch = fire = skip = 0
       return result
     },
     update({view,run},ms=0) {
@@ -233,12 +228,7 @@ export function bindControls(canvas,restart) {
       document.body.classList.toggle('scoped',zoom > .6)
       const pressed = String(zoom > .6)
       if (scope.getAttribute('aria-pressed') !== pressed) scope.setAttribute('aria-pressed',pressed)
-      for (let i=0; i<5; i++) ammo.children[i].classList.toggle('spent',i >= view[10])
-      const count = ammo.lastElementChild
-      if (count.textContent !== String(view[10])) count.textContent = view[10]
       if (remaining.lastChild.textContent !== String(view[11])) remaining.lastChild.textContent = view[11]
-      reload.classList.toggle('busy',view[14] > 0)
-      ammo.classList.toggle('busy',view[14] > 0)
     }
   }
 }

@@ -14,9 +14,10 @@ canvas { cursor: none; outline: 0 }
 #hud, #touch, svg, i { pointer-events: none }
 #hud, #touch { opacity: 0 }
 .play #hud, .play #touch { opacity: 1; transition: opacity .16s }
-#ammo, #remaining {
+#remaining {
   position: absolute;
   top: max(22px,env(safe-area-inset-top));
+  right: calc(var(--right) + 48px);
   height: 30px;
   display: flex;
   align-items: center;
@@ -27,26 +28,9 @@ canvas { cursor: none; outline: 0 }
   background: linear-gradient(#1b0808e6,#0a0303eb);
   box-shadow: inset 0 0 18px #ff2a0014, 0 2px 10px #0009;
   filter: drop-shadow(0 1px 3px #000);
+  font: 20px/1 system-ui;
   z-index: 2;
 }
-#ammo { left: calc(var(--left) + 40px); transform: skew(-11deg) }
-#ammo i {
-  width: 6px;
-  height: 21px;
-  background: currentColor;
-  color: #ff3d2a;
-  filter: drop-shadow(0 0 4px #ff2f00b8);
-  clip-path: polygon(50% 0,86% 21%,86% 35%,100% 39%,100% 84%,0 84%,0 39%,14% 35%,14% 21%,50% 0,50% 91%,100% 91%,100% 100%,0 100%,0 91%,50% 91%);
-}
-#ammo .spent { color: #4a1512; filter: none }
-#ammo b {
-  margin-left: 2px;
-  transform: skew(11deg);
-  font: 800 18px/1 ui-monospace,SFMono-Regular,monospace;
-  color: var(--hot);
-  text-shadow: 0 0 10px #ff2a0099, 0 1px 2px #000;
-}
-#remaining { right: calc(var(--right) + 48px); font: 20px/1 system-ui }
 #remaining svg { color: var(--hot); width: 26px; stroke-width: 2.3; filter: drop-shadow(0 0 5px #ff2f0099) }
 #remaining b {
   color: #ffc9b8;
@@ -119,13 +103,25 @@ svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-li
 }
 #stick { left: var(--left); bottom: calc(var(--bottom) + 24px); width: 112px; height: 112px }
 #stick i { width: 40px; height: 40px; border-radius: 50%; background: #e9b99955; border: 1px solid #ffffffa3 }
-#fire { bottom: calc(var(--bottom) + 65px); height: 78px; width: 78px; border-color: #fa6449; background: #9d0c04a3 }
-#scope { bottom: calc(var(--bottom) + 154px) }
+#fire {
+  right: calc(var(--right) + 2px);
+  bottom: calc(var(--bottom) + 56px);
+  width: 104px;
+  height: 104px;
+  border-width: 2px;
+  border-color: #fa6449;
+  background: #9d0c04a3;
+  box-shadow: inset 0 0 18px #24030099, 0 2px 16px #0009;
+}
+#scope {
+  right: calc(var(--right) + 16px);
+  bottom: calc(var(--bottom) + 178px);
+  width: 76px;
+  height: 76px;
+  border-width: 2px;
+}
 button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: var(--bone) }
 #fire:active { background: var(--hot) }
-#reload.busy svg { animation: spin 1s linear infinite }
-#ammo.busy { opacity: .45 }
-@keyframes spin { to { transform: rotate(360deg) } }
 #error { position: absolute; inset: 45% 10% auto; text-align: center; font: 16px system-ui }
 #sound, #graphics {
   position: fixed;
@@ -270,8 +266,9 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 }
 #resume:hover, #restart:hover { background: #e2240f; box-shadow: 0 0 30px #ff210070 }
 @media (max-width: 380px) {
-  #ammo { gap: 2px; left: 50px }
   #pause { left: 2px }
+  #fire { width: 96px; height: 96px }
+  #scope { width: 70px; height: 70px; bottom: calc(var(--bottom) + 166px) }
 }
 @media (min-width: 660px) and (max-height: 540px) {
   #settings[open] { display: grid; width: min(84vw,720px); grid-template-columns: 1fr 1fr; column-gap: 26px }

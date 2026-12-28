@@ -2,7 +2,7 @@
 
 [Play Bullet in your browser](https://bloodstack.dev/bullet/) · Defend a rooftop and follow each lethal shot in slow motion.
 
-Five infected are closing in. Your rifle holds five rounds, and every shot draws the survivors closer. Do you reload while the nearest target is still across the valley, or take one more shot and risk an empty magazine?
+Five infected are closing in. Your rifle never runs dry, and every shot draws the survivors closer.
 
 ![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)
 
@@ -39,7 +39,7 @@ Press Escape or tap pause to open Settings in the [live game](https://bloodstack
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
-Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Kill all five to win. There is only one wave. After the last replay, check your accuracy, headshots, longest kill and total kill range. “Warning shots” are misses. Play again starts a fresh run. Refreshing the page resets progress.
+Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. Ammunition is unlimited. Kill all five to win. There is only one wave. After the last replay, check your accuracy, headshots, longest kill and total kill range. “Warning shots” are misses. Play again starts a fresh run. Refreshing the page resets progress.
 
 For a developer preview, type `win` during play. No console or Enter needed. The screen labels its numbers as mock stats. Play again discards the current run.
 
@@ -49,7 +49,6 @@ For a developer preview, type `win` during play. No console or Enter needed. The
 | Move | WASD | Left stick |
 | Fire | Left click or Space | Bullet button |
 | Scope | Right-click to toggle zoom | Tap the sight to toggle |
-| Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
 | Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
 | Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
