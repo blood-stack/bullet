@@ -27,7 +27,7 @@ Install [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25),
 pnpm dev
 ```
 
-Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. Sound starts on the first gesture. The workspace pins Blood and the math package. All game art is included.
+Open the printed URL in a current browser with graphics acceleration, WebGL2, WebAssembly, WebP and DecompressionStream. Every page load starts muted. Only the top-right speaker button turns sound on. The workspace pins Blood and the math package. All game art is included.
 
 The server builds the module and serves only `web/` on a free port. With Tailscale active, use the printed phone address. For loopback only, run `pnpm build` followed by `node scripts/serve.mjs static --dir web --host 127.0.0.1`.
 
@@ -46,6 +46,7 @@ Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower f
 | Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
 | Release the pointer | Escape | — |
+| Sound | Click the top-right speaker after releasing the pointer with Escape | Tap the top-right speaker |
 | Graphics | Press Q to cycle, or use the upper-right selector after Escape | Tap the upper-right selector |
 
 **Auto** adjusts to measured frame times. Low, Medium, High and Epic stay fixed. The browser remembers your selection when storage is available. Use Auto again if a manual setting is slow. High and Epic project long shadows from the scenery and walkers. At 1080p and 1× display scale, Epic renders at 2400 × 1350 before display. Its buffer tops out at 8.29 megapixels, enough for native 3840 × 2160. All levels keep the high-detail victim for close-ups and preserve the same aiming and shot simulation.
@@ -77,7 +78,7 @@ Frame rate depends on the GPU. [Three 1080p viewport runs](plans/apocalypse.md#p
 
 ## Release
 
-The site ships the built game from the sibling Bloodstack checkout. Run `node scripts/publish.mjs` to test and copy the 13 release files into a clean `../bloodstack/plans/prototype/bullet/`. Review and commit that directory with the site changes. Deploy the committed static site and its Vercel configuration to the existing Bloodstack project. Run `node scripts/publish.mjs --verify` to compare the public route, Wasm content type and all 13 responses against the local release. The copy command never deploys by itself.
+The site ships the built game from the sibling Bloodstack checkout. Run `node scripts/publish.mjs` to test and copy the 15 release files into a clean `../bloodstack/plans/prototype/bullet/`. Review and commit that directory with the site changes. Deploy the committed static site and its Vercel configuration to the existing Bloodstack project. Run `node scripts/publish.mjs --verify` to compare the public route, Wasm content type and all 15 responses against the local release. The copy command never deploys by itself.
 
 ## License
 

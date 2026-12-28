@@ -22,6 +22,8 @@ priv fn draws(group: i32, v: View, id: i32) -> bool {
         let detailed = hero || v.scope > 0.3 || distance < range*range
         return group == (if detailed { 8 } else { 16 }) + (id%2)
     }
+    let joint = group%8
+    if hero && v.head && v.impact >= 0.0 && (joint == 1 || joint == 2 || joint == 7) { return false }
     let close = hero || v.scope > 0.3 || distance < 2400.0
     (group < 16) == close
 }
@@ -76,6 +78,7 @@ priv fn creature_pose(group: i32, index: i32, v: View) -> [f32;16] {
         t[7] = strain
         t[11] = blow
         t[15] = (id%4).to_f32()/3.0
+        if cinematic(v) && v.victim == id && v.head && v.impact >= 0.0 { t[15] = -1.0-t[15] }
         return t
     }
     let pivot = math.Vec3.new(0.0,3.25,0.0)
@@ -135,18 +138,31 @@ priv fn impact_pose(group: i32, i: i32, v: View) -> [f32;16] {
     }
     // An initial burst decelerates into suspended droplets while the lens closes in.
     let t = v.impact/(0.042+v.impact) + v.impact*0.24
-    if group == 27 {
-        let r = if v.head { 0.77f32 } else { 1.0f32 }
-        let turn = math.Mat3.from_rotation_y(v.actors[v.victim.to_u64()].yaw)
-        let blow = v.impact/(v.impact+0.1)
-        let push = if v.imported && v.head { math.Vec3.new(0.0,0.17*blow,-0.16-0.72*blow) }
-            else if v.imported { math.Vec3.new(0.0,0.0,-0.48) }
-            else { math.Vec3.ZERO }
-        return pose(v.hit.add(turn.mul_vec3(push)),turn.mul(math.Mat3.from_rotation_z(t*0.21)),unit().scale(r*(0.5+0.57*t)))
-    }
     let angle = i.to_f32()*2.399963 + v.shot.to_f32()
     let seed = ((i*73+17)%101).to_f32()/101.0
     let size = 0.27+0.97*seed
+    let jet = v.head && group == 25 && i%3 == 1
+    if group == 27 || jet {
+        let actor = v.actors[v.victim.to_u64()]
+        let turn = math.Mat3.from_rotation_y(actor.yaw)
+        let blow = v.impact/(v.impact+0.1)
+        let neck = math.Vec3.new(actor.x,4.36,actor.z).add(turn.mul_vec3(math.Vec3.new(0.0,0.0,-0.24*blow)))
+        if group == 27 {
+            if v.head {
+                return pose(neck,turn.mul(math.Mat3.from_rotation_x(-1.25)),unit().scale(0.96))
+            }
+            let push = if v.imported { math.Vec3.new(0.0,0.0,-0.48) } else { math.Vec3.ZERO }
+            return pose(v.hit.add(turn.mul_vec3(push)),turn.mul(math.Mat3.from_rotation_z(t*0.21)),unit().scale(0.5+0.57*t))
+        }
+        // Stagger upward jets so fresh blood follows the neck after the initial burst.
+        let age = v.impact - seed*0.24
+        if age <= 0.0 { return pose(neck,turn,math.Vec3.ZERO) }
+        let spread = 0.08+age*(0.45+seed)
+        let lift = 7.0+2.0*std.f32.sin(angle)
+        let offset = math.Vec3.new(std.f32.cos(angle)*spread,age*(lift-12.0*age),std.f32.sin(angle)*spread)
+        return pose(neck.add(offset),math.Mat3.from_rotation_z(0.32*std.f32.cos(angle)),math.Vec3.new(size*1.7,size*3.2,size*1.7))
+    }
+    if v.head { size *= 1.42 }
     let speed = if v.head { 1.86f32 } else { 1.31f32 }
     let radial = t*speed*(0.09+((i*37+31)%97).to_f32()/97.0)
     let reach = if i%3 == 0 { -0.87f32 } else { seed*0.97 }

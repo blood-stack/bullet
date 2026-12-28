@@ -33,7 +33,7 @@ canvas { cursor: none; outline: 0 }
   clip-path: polygon(50% 0,86% 21%,86% 35%,100% 39%,100% 84%,0 84%,0 39%,14% 35%,14% 21%,50% 0,50% 91%,100% 91%,100% 100%,0 100%,0 91%,50% 91%);
 }
 #ammo .spent { color: #e88b6b46 }
-#remaining { right: var(--right); font: 20px/1 system-ui }
+#remaining { right: calc(var(--right) + 48px); font: 20px/1 system-ui }
 #remaining svg { color: var(--hot); width: 26px; stroke-width: 2.3 }
 svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 #reticle, #scopeView {
@@ -109,10 +109,26 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 #ammo.busy { opacity: .45 }
 @keyframes spin { to { transform: rotate(360deg) } }
 #error { position: absolute; inset: 45% 10% auto; text-align: center; font: 16px system-ui }
-#graphics {
+#sound, #graphics {
   position: fixed;
   top: calc(max(22px,env(safe-area-inset-top)) - 10px);
-  right: calc(var(--right) + 62px);
+}
+#sound {
+  bottom: auto;
+  width: 48px;
+  height: 48px;
+  right: calc(var(--right) - 10px);
+  cursor: pointer;
+  color: var(--bone);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 1px 3px #000);
+}
+#sound[hidden], #sound[aria-pressed=false] path:last-child, #sound[aria-pressed=true] path:nth-child(2) { display: none }
+#sound:hover, #sound:focus-visible { background: #14080899 }
+#graphics {
+  right: calc(var(--right) + 110px);
   display: none;
   height: 48px;
   align-items: center;

@@ -17,6 +17,26 @@ async function open(browser,options) {
   page.on('requestfailed',request=>console.error(plain?'Request failed':'⚠ Request failed',request.url(),request.failure()?.errorText))
   page.on('response',response=>{ if (response.status()>=400) problems.push(response.url()) })
   page.on('console',msg=>{ if (msg.type()==='error') problems.push(msg.text()) })
+  await page.addInitScript(()=>{
+    window.AudioContext = class extends AudioContext {
+      constructor() { super(); window.soundContext = this; this.samples = [] }
+      recordings = []
+      createBufferSource() {
+        const source = super.createBufferSource()
+        const start = source.start.bind(source)
+        source.start = (...args)=>{
+          if (this.samples.includes(source.buffer.duration)) this.recordings.push(source.loop)
+          start(...args)
+        }
+        return source
+      }
+      async decodeAudioData(data) {
+        const buffer = await super.decodeAudioData(data)
+        this.samples.push(buffer.duration)
+        return buffer
+      }
+    }
+  })
   await page.bringToFront()
   await page.goto(url.href)
   await page.waitForFunction(()=>window.bullet?.ready || !document.querySelector('#error').hidden,null,{timeout:15000})
@@ -47,6 +67,7 @@ async function desktop(page) {
   await page.mouse.move(900,510)
   await page.mouse.click(900,510,{button:'right'})
   await page.waitForFunction(()=>bullet.view[12]>.9)
+  assert.equal(await page.evaluate(()=>!!window.soundContext),false,'scope stays silent')
   const scope=await page.locator('#scopeView').boundingBox()
   assert.ok(scope.width>=1900 && scope.height>=1070,'full-width sight picture')
   await shot(page,'scoped')
@@ -73,6 +94,19 @@ async function desktop(page) {
   await page.mouse.move(1050,540,{steps:4})
   await page.waitForFunction(x=>bullet.view[3]<x-.05,beforeHover)
   assert.equal(await page.evaluate(()=>bullet.view[10]),5)
+  const sound = page.locator('#sound')
+  await sound.click()
+  await page.waitForFunction(()=>window.soundContext?.state==='running')
+  assert.equal(await sound.getAttribute('aria-pressed'),'true')
+  await page.waitForFunction(()=>window.soundContext.samples?.length===2)
+  const lengths = await page.evaluate(()=>soundContext.samples.sort((a,b)=>a-b))
+  assert.ok(lengths[0]>.5 && lengths[1]>16)
+  await page.evaluate(()=>bullet.reset())
+  await page.waitForFunction(()=>bullet.handoff!==undefined)
+  assert.deepEqual(await page.evaluate(()=>soundContext.recordings),[true,false])
+  await sound.click()
+  await page.waitForFunction(()=>window.soundContext.state==='suspended')
+  assert.equal(await sound.getAttribute('aria-pressed'),'false')
   pass('Desktop lethal camera, scope toggle, hover, movement, reload, skip, drag fallback')
 }
 
@@ -83,6 +117,7 @@ async function graphics(page) {
   await selector.selectOption('medium')
   await page.reload()
   await page.waitForFunction(()=>window.bullet?.ready && bullet.view[7]===0)
+  assert.equal(await page.evaluate(()=>!!window.soundContext),false,'reload stays silent')
   assert.equal(await selector.inputValue(),'medium')
   const levels={low:4,medium:2,high:1,epic:0}
   const widths=[]
@@ -123,6 +158,11 @@ async function mobile(browser) {
     const settings=page.locator('#quality')
     const area=await settings.boundingBox()
     assert.ok(area && area.height>=48 && area.width>=48 && area.x>85 && area.x+area.width<width-49)
+    const sound = page.locator('#sound')
+    await sound.tap()
+    await page.waitForFunction(()=>window.soundContext?.state==='running')
+    await sound.tap()
+    await page.waitForFunction(()=>window.soundContext.state==='suspended')
     await settings.selectOption('high')
     await page.waitForFunction(()=>bullet.view[31]===1)
     assert.equal(await page.evaluate(()=>bullet.view[10]),5)

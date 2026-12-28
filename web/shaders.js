@@ -17,6 +17,11 @@ void main() {
   material = int(paint.a*255.+.5);
   vec3 posed = position, N = normal;
   if (material==15 || material==16) {
+    // Collapse the severed head into the neck in both the color and shadow passes.
+    if (model[3].w<0. && local.y>4.38) {
+      local = vec3(0.,4.36,0.);
+      posed = local;
+    }
     // Soft shoulder and hip weights share the existing Blood stride and recoil clock.
     float side = sign(local.x), stride = side*model[0].w;
     float arm = smoothstep(.70,1.10,abs(local.x))*smoothstep(1.10,1.87,local.y);
@@ -44,7 +49,7 @@ void main() {
   n = normalize(m * (N / max(vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])),vec3(1e-12))));
   st = uv;
   pigment = paint.rgb * paint.rgb;
-  if (material==15 || material==16) pigment = mix(vec3(1.,.66,.48),vec3(.55,.28,.21),model[3].w);
+  if (material==15 || material==16) pigment = mix(vec3(1.,.66,.48),vec3(.55,.28,.21),abs(model[3].w+.5)-.5);
   vec3 v = (p-eye)*basis;
   gl_Position = vec4(v.xy*focal, v.z*(1.+2.*nearZ/600.)-2.*nearZ,v.z);
 }`

@@ -4,3 +4,4 @@
 - Start each touch viewport with a fresh controller. Resetting the world alone leaves the scope toggle active.
 - Keep focus and visibility evidence with frame times. A background interval can appear as a sudden drop to one callback a second even at minimum resolution.
 - Start the opening simulation clock after WebGL setup. The timestamp of the first animation callback can precede GPU readiness by more than a second. Report cold load time separately.
+- Keep HUD clicks after aim-sensitive mouse checks. A simulation reset leaves Chrome’s pointer position intact, changing the next relative movement.

@@ -1,50 +1,74 @@
-// Synthesize the report, ricocheting echoes and action from one noise buffer.
 export function soundscape() {
-  if (!window.AudioContext) return () => {}
-  let context, noise
-  function unlock() {
+  const button = document.getElementById('sound')
+  if (!window.AudioContext) {
+    button.hidden = true
+    return () => {}
+  }
+  let context, noise, impact, effects, enabled = false
+  async function sample(name) {
+    const response = await fetch(new URL(name,import.meta.url))
+    if (!response.ok) throw Error(name+' download failed ('+response.status+')')
+    return context.decodeAudioData(await response.arrayBuffer())
+  }
+  function recording(buffer,volume,rate,loop=false) {
+    const source = context.createBufferSource(), gain = context.createGain()
+    source.buffer = buffer
+    source.loop = loop
+    source.playbackRate.value = rate
+    gain.gain.value = volume
+    source.connect(gain).connect(loop ? context.destination : effects)
+    source.start()
+  }
+  function sync() {
+    if (enabled && !document.hidden) context.resume()
+    else context.suspend()
+  }
+  button.addEventListener('click',()=>{
     if (!context) {
       context = new AudioContext()
       noise = context.createBuffer(1,context.sampleRate*2,context.sampleRate)
       const samples = noise.getChannelData(0)
       for (let i=0; i<samples.length; i++) samples[i] = Math.random()*2-1
-      burst(2500,0.022,0,true)
-      document.addEventListener('visibilitychange',()=>{
-        if (document.hidden) context.suspend()
-        else context.resume()
-      })
+      sample('./wind.mp3').then(buffer=>recording(buffer,.13,1,true)).catch(console.warn)
+      sample('./impact.mp3').then(buffer=>{ impact = buffer }).catch(console.warn)
+      document.addEventListener('visibilitychange',sync)
     }
-    if (context.state === 'suspended') context.resume()
-  }
-  for(const type of ['pointerdown','keydown']) addEventListener(type,unlock,{capture:true})
-  function burst(hz,volume,seconds,loop=false,delay=0) {
-    if (!context) return
+    enabled = !enabled
+    if (enabled) {
+      effects = context.createGain()
+      effects.connect(context.destination)
+    } else effects.disconnect() // Don't resume an old gunshot on the next click.
+    button.setAttribute('aria-pressed',String(enabled))
+    sync()
+  })
+  function burst(hz,volume,seconds,delay=0) {
     const t = context.currentTime+delay
     const source = context.createBufferSource(), filter = context.createBiquadFilter()
     const gain = context.createGain()
     source.buffer = noise
-    source.loop = loop
     filter.type = 'lowpass'
     filter.frequency.value = hz
     gain.gain.setValueAtTime(volume,t)
-    if (!loop) gain.gain.exponentialRampToValueAtTime(.0001,t+seconds)
-    source.connect(filter).connect(gain).connect(context.destination)
+    gain.gain.exponentialRampToValueAtTime(.0001,t+seconds)
+    source.connect(filter).connect(gain).connect(effects)
     source.start(t,Math.random()*.5)
-    if (!loop) source.stop(t+seconds)
+    source.stop(t+seconds)
   }
   return audio((name,head)=>{
+    if (!enabled) return
     if(name === 'shot') {
       burst(6500,.66,.13)
       burst(240,1.55,.82)
-      burst(1100,.15,.7,false,.12)
-      burst(670,.09,.8,false,.26)
+      burst(1100,.15,.7,.12)
+      burst(670,.09,.8,.26)
     } else if (name === 'impact') {
-      burst(head ? 3600 : 1100,.42,.18)
-      burst(175,1.15,.62)
-      burst(800,.2,.21,false,.06)
+      if (impact) recording(impact,head ? .95 : .72,head ? .88 : 1.08)
+      else burst(head ? 3600 : 1100,.42,.18)
+      burst(175,.8,.62)
+      burst(800,.2,.21,.06)
     } else {
       burst(5800,.19,.07)
-      burst(1750,.29,.12,false,.035)
+      burst(1750,.29,.12,.035)
     }
   })
 }

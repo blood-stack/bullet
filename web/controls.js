@@ -103,7 +103,7 @@ export function bindControls(canvas) {
     fingers.delete(e.pointerId)
   }
   window.addEventListener('pointerdown', e => {
-    const target = e.target.closest('canvas,button,#stick')
+    const target = e.target.closest('canvas,#touch button,#stick')
     if (!target || (target === canvas && e.pointerType === 'mouse')) return
     e.preventDefault()
     skip = 1

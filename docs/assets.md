@@ -1,6 +1,6 @@
 # Bullet scene assets
 
-The game ships four compact files. The table links the source art and describes how to reproduce the files when an asset changes. All art below is offered under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game makes no third-party asset requests.
+The game ships four visual files and two optional recordings. The table links the source art and describes how to reproduce the files when an asset changes. All art below is offered under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game makes no third-party asset requests.
 
 | Source | Use in Bullet |
 |---|---|
@@ -31,3 +31,10 @@ The converter only handles the pinned GLBs. It checks every source against [the 
 | sky.webp | 3,072 × 768 cloud panorama | 80,168 |
 
 The two close models use 8,100 and 6,400 triangles. Distant versions use 1,448 and 1,450. The rifle and bolt use 6,068 triangles before the optic. Blood validates the decompressed groups, populates the shared scene buffers and culls instances. WebGL uploads the buffers once. Visible bodies use the simulation's stride and impact clocks for motion. The original mesh-only initializer remains available to the native fixture.
+
+## Sound effects
+
+Both recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game fetches them locally on first unmute. If a recording fails to load, gameplay and synthesized weapon sounds continue.
+
+- `wind.mp3` uses [Wind by felix.blume](https://github.com/Muges/ambientsounds#sounds). The first 19 seconds are low-pass filtered at 850 Hz and mixed to mono. A two-second equal-power overlap joins the end to the beginning. The 17-second loop uses 16 kHz MP3 at 24 kbps.
+- `impact.mp3` layers Kenney’s [Impact Sounds](https://github.com/Boyquotes/kenney-impact-sounds-for-godot/tree/999dd1684873f8b020a3aa5b26e713da21688924/addons/kenney%20impact%20sounds) clips `impact_punch_heavy_000` and `impact_soft_heavy_000`. The soft hit plays at 75% speed with a 43 ms delay. The mix uses 24 kHz mono MP3 at 80 kbps. Headshots play the mix slower and louder than body hits.

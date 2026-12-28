@@ -30,6 +30,14 @@ test "model shot retains victim at full detail and sprays from contact" {
     assert head[12] == 2.0 && head[13] == 5.0 && head[14] == -85.0
     assert count(24,v) == 1 && count(25,v) == 0
     v.impact = 0.0
+    assert count(9,v) == 0 && count(10,v) == 0 && count(15,v) == 0 && count(8,v) == 1
+    v.imported = true
+    assert transform(9,0,v)[15] < 0.0
+    v.head = false
+    assert transform(9,0,v)[15] >= 0.0
+    v.imported = false
+    assert count(9,v) == 1
+    v.head = true
     assert count(25,v) > 100 && count(26,v) > 10
     let start = transform(25,0,v)
     assert start[12] == 2.0 && start[13] == 5.0
