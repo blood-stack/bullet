@@ -1,0 +1,11 @@
+namespace bulletcore
+
+@derive(Copy)
+pub struct Game { frame: View = View {} }
+pub fn start() -> Game { Game {} }
+pub fn advance(mut g: Game, input: Input) { g.frame.clock += input.forward }
+pub fn sample(g: Game, alpha: f32) -> View {
+    let v = g.frame
+    v.time = alpha
+    v
+}

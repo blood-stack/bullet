@@ -166,7 +166,7 @@ User additions apply throughout. Serve the full playable game at bloodstack.dev/
 ## 6. Success Criteria
 
 - [x] Empty starting folder, no existing files, Git metadata or upstream. Initialize main and save this specification and the prompt together.
-- [ ] Pin the toolchain, bootstrap with serve-web --init, commit the shared boundary, fixtures and RED checks before starting workers.
+- [x] Pin the toolchain, bootstrap with serve-web --init, commit the shared boundary, fixtures and RED checks before starting workers.
 - [ ] Run worker checks in isolated worktrees. Integrate core simulation, scene geometry and WebGL, review each diff and test again.
 - [ ] Compare native and Wasm over 30,000 ticks. Check drop, moving targets, cover, cycling, assistance and playback.
 - [ ] Test desktop, 360×800, 390×844, 430×932 and landscape with concurrent fingers. Capture projectile, impact, roaming and scope.
@@ -250,3 +250,6 @@ Aim assistance must respect solid geometry and close-range parallax. Slow device
 ### Progress and review
 
 1. **docs: record Bullet game plan and worker contracts** — empty directory confirmed, main initialized, no configured remote. Blood 0.0.25, wasm-ld-19 and Node 22.15.0 available. Baseline GET /bullet returned 404. Next gate is the pinned workspace.
+2. **build: pin Blood and define the shared game boundary** — serve-web --init installed the free-port wrapper. The ABI test first refused missing core code. Blood check and the release ABI test passed with the stub scene. The Wasm and native entries built and matched before the simulation check failed at phase 0 instead of 1, by design. Renderer import and creature group checks failed on absent work. See the [bootstrap record](../docs/postmortem/2026-12-28-bootstrap.md). Each worktree replaces only its card's fixtures. Shared primitive math was adapted from the local Brightwick mesh generator, without its scenery or textures.
+
+View.eye and View.look are world points. Phase 0 is gameplay, 1 the free opening, 2 a lethal shot and 3 the finish. Time is sequence seconds, clock is world seconds. Impact is seconds since contact or -1. Bolt and reload are normalized progress, zero when idle. Recoil is intensity and walk is a phase. Aim delta is consumed once. Opening uses one of the eight actor slots during playback, then restores all eight. Actor stride is a gait angle. Keep the visible victim through the impact.

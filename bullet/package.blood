@@ -1,0 +1,5 @@
+Package {
+    name: "bullet"
+    entry: "bullet.main"
+    deps: [Dep { name: "bulletcore" }]
+}

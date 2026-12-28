@@ -1,0 +1,95 @@
+namespace bulletnative
+
+priv const SCENE: u32 = 512
+priv const GROUPS: u32 = 33
+priv const STATE: u32 = 2048
+priv const INSTANCES: u32 = STATE + 8192
+priv const LIMIT: u32 = 4096
+priv const VERTICES: u32 = INSTANCES + LIMIT*64
+priv const INDICES: u32 = VERTICES + 300000*36
+
+@export("version") pub fn version() -> i32 { 1 }
+@export("stride") pub fn stride() -> i32 { std.mem.size_of<bulletcore.Vertex>().to_i32() }
+@export("capacity") pub fn capacity() -> u32 { INDICES + 900000*4 }
+@export("replay") pub fn replay() -> i64 { bulletcore.replay() }
+
+priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
+    std.ffi.MutPtr.from_raw<T>((base+offset).to_u64())
+}
+
+@export("reset") pub fn reset(base: u32) {
+    provide { std.Unsafe } {
+        ptr<bulletcore.Game>(base, STATE).write(bulletcore.start())
+    }
+}
+
+@export("init") pub fn init(base: u32) -> u32 {
+    provide { std.Unsafe } {
+        assert std.mem.size_of<bulletcore.Game>() <= 8192
+        let m = bulletcore.mesh()
+        let scene = ptr<u32>(base, SCENE)
+        for group in 0i32..GROUPS.to_i32() {
+            let first = m.indices.len()
+            if group < 32 { bulletcore.geometry(mut m, group) }
+            else { bulletcore.part(mut m,0,0.0,0.0,0.0, 0.004,0.65,0.004,0.0,0.0,0.16,0x9adfff,12) }
+            scene.write_at(group.to_u64()*4,first.to_u32())
+            scene.write_at(group.to_u64()*4+1,(m.indices.len()-first).to_u32())
+        }
+        assert m.vertices.len() <= 300000 && m.indices.len() <= 900000
+        let vertices = ptr<bulletcore.Vertex>(base,VERTICES)
+        for i in 0u64..m.vertices.len() { vertices.write_at(i, m.vertices[i]) }
+        let indices = ptr<u32>(base,INDICES)
+        for i in 0u64..m.indices.len() { indices.write_at(i, m.indices[i]) }
+        let header = [1u32,base+64,base+96,base+224,base+VERTICES,m.vertices.len().to_u32(),
+            base+INDICES,m.indices.len().to_u32(),base+SCENE,GROUPS,base+INSTANCES,LIMIT,0u32,0u32,0u32,0u32]
+        for i in 0u64..16u64 { ptr<u32>(base,0).write_at(i,header[i]) }
+        reset(base)
+        base
+    }
+}
+
+@export("step") pub fn step(base: u32, ticks: i32) {
+    provide { std.Unsafe } {
+        assert ticks >= 0 && ticks <= 6
+        let input = ptr<bulletcore.Input>(base,64).read()
+        let state = ptr<bulletcore.Game>(base,STATE)
+        let g = state.read()
+        for _ in 0i32..ticks {
+            bulletcore.advance(mut g, input)
+            input = bulletcore.Input { right: input.right, forward: input.forward, scope: input.scope }
+        }
+        state.write(g)
+    }
+}
+
+@export("frame") pub fn frame(base: u32, alpha: f32, aspect: f32, quality: i32) {
+    provide { std.Unsafe } {
+        let v = bulletcore.sample(ptr<bulletcore.Game>(base, STATE).read(),alpha)
+        v.aspect = aspect
+        v.quality = quality
+        ptr<[f32;32]>(base,96).write(bulletcore.packed(v))
+        let actors = ptr<[f32;5]>(base,224)
+        for i in 0u64..8u64 {
+            let a = v.actors[i]
+            actors.write_at(i,[a.x,a.z,a.yaw,a.stride,if a.alive { 1.0 } else { 0.0 }])
+        }
+        let scene = ptr<u32>(base,SCENE)
+        let matrices = ptr<[f32;16]>(base,INSTANCES)
+        let n = 0u64
+        for group in 0i32..32i32 {
+            let first = n
+            let row = group.to_u64()*4
+            if scene.read_at(row+1) > 0 {
+                for i in 0i32..bulletcore.count(group,v) {
+                    let t = bulletcore.transform(group,i,v)
+                    assert n < LIMIT.to_u64()
+                    matrices.write_at(n,t)
+                    n += 1
+                }
+            }
+            scene.write_at(row+2,first.to_u32())
+            scene.write_at(row+3,(n-first).to_u32())
+        }
+        ptr<u32>(base,48).write(n.to_u32())
+    }
+}

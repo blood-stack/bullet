@@ -1,0 +1,8 @@
+namespace bullet
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let begin = std.perf.now_ns()
+    let digest = bulletcore.replay()
+    let ns = std.perf.now_ns() - begin
+    std.sys.Stdio.write_out("{\"ticks\":30000,\"ns\":$ns,\"digest\":$digest}\n")?
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#06101a">
+  <title>Bullet</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./bullet.wasm" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <canvas id="game" aria-label="Bullet, rooftop sniper game" tabindex="0"></canvas>
+  <div id="hud" aria-hidden="true">
+    <div id="ammo"></div><div id="remaining"></div>
+    <div id="reticle"></div><div id="scopeView"></div>
+  </div>
+  <div id="touch">
+    <div id="stick" role="group" aria-label="Move"><i></i></div>
+    <button id="scope" aria-label="Scope" aria-pressed="false"></button>
+    <button id="fire" aria-label="Fire"></button>
+    <button id="reload" aria-label="Reload"></button>
+  </div>
+  <output id="error" role="alert" hidden></output>
+</body>
+</html>

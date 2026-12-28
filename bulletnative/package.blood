@@ -1,0 +1,5 @@
+Package {
+    name: "bulletnative"
+    deps: [Dep { name: "bulletcore" }, Dep { name: "math", source: .Blood }]
+    ffi: Ffi { symbols: ["*"] }
+}

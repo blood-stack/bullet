@@ -1,0 +1,52 @@
+namespace bulletcore
+
+@repr(C) @derive(Copy)
+pub struct Input {
+    pub right: f32 = 0.0, pub forward: f32 = 0.0
+    pub yaw: f32 = 0.0, pub pitch: f32 = 0.0
+    pub fire: f32 = 0.0, pub scope: f32 = 0.0
+    pub reload: f32 = 0.0, pub skip: f32 = 0.0
+}
+
+@derive(Copy)
+pub struct Actor {
+    pub x: f32 = 0.0, pub z: f32 = -85.0
+    pub yaw: f32 = 0.0, pub stride: f32 = 0.0
+    pub alive: bool = true
+}
+
+@derive(Copy)
+pub struct View {
+    pub eye: math.Vec3 = math.Vec3.ZERO
+    pub look: math.Vec3 = math.Vec3.NEG_Z
+    pub fov: f32 = 27.0
+    pub phase: i32 = 0
+    pub time: f32 = 0.0, pub clock: f32 = 0.0
+    pub ammo: i32 = 5, pub alive: i32 = 8
+    pub scope: f32 = 0.0, pub bolt: f32 = 0.0, pub reload: f32 = 0.0
+    pub recoil: f32 = 0.0, pub walk: f32 = 0.0
+    pub bullet: math.Vec3 = math.Vec3.ZERO
+    pub direction: math.Vec3 = math.Vec3.NEG_Z
+    pub hit: math.Vec3 = math.Vec3.ZERO
+    pub victim: i32 = -1, pub head: bool = false, pub impact: f32 = -1.0
+    pub actors: [Actor; 8] = [Actor {}; 8]
+    pub shot: i32 = 0
+    pub aspect: f32 = 1.77778, pub quality: i32 = 0
+}
+
+@derive(Copy)
+pub struct Cover { pub center: math.Vec3, pub size: math.Vec3 }
+
+pub fn cover(i: i32) -> Cover {
+    let x = if i == 0 { -19.0f32 } else { 23.0f32 }
+    let z = if i == 0 { -72.0f32 } else { -104.0f32 }
+    Cover { center: math.Vec3.new(x, 3.7, z), size: math.Vec3.new(8.0, 7.4, 5.0) }
+}
+
+pub fn packed(v: View) -> [f32; 32] {
+    [v.eye.x, v.eye.y, v.eye.z, v.look.x, v.look.y, v.look.z, v.fov, v.phase.to_f32(),
+     v.time, v.clock, v.ammo.to_f32(), v.alive.to_f32(), v.scope, v.bolt, v.reload, v.recoil,
+     v.walk, v.bullet.x, v.bullet.y, v.bullet.z, v.direction.x, v.direction.y, v.direction.z,
+     v.hit.x, v.hit.y, v.hit.z, v.victim.to_f32(), if v.head { 1.0 } else { 0.0 },
+     v.impact, v.shot.to_f32(), v.aspect, v.quality.to_f32()]
+}

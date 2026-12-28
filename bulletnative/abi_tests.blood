@@ -1,0 +1,11 @@
+namespace bulletnative
+
+test "version and packed layout" {
+    assert version() == 1
+    assert stride() == 36
+    assert std.mem.size_of<bulletcore.Game>() <= 8192
+    assert std.mem.size_of<bulletcore.Input>() == 32
+    assert SCENE + GROUPS * 16 <= STATE
+    assert INSTANCES + LIMIT * 64 <= VERTICES
+    assert capacity() >= INDICES + 900000 * 4
+}

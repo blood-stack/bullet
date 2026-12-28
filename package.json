@@ -1,0 +1,11 @@
+{
+  "name": "bullet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node tests/replay.mjs && node --test tests/renderer.mjs tests/scene.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs static --dir web",
+    "start": "pnpm dev"
+  }
+}

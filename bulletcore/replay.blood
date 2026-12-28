@@ -1,0 +1,26 @@
+namespace bulletcore
+
+// Both targets hash every tick, including transitions between play and replay.
+pub fn replay() -> i64 {
+    let g = start()
+    let digest = 1i64
+    for i in 0i32..30000i32 {
+        if i%1500 == 0 { g = start() }
+        let input = Input {
+            right: if i%600 < 300 { 0.2 } else { -0.2 }
+            forward: if i%400 < 200 { 0.1 } else { -0.1 }
+            yaw: if i%120 < 60 { 0.00015 } else { -0.00015 }
+            fire: if i%131 == 125 { 1.0 } else { 0.0 }
+            scope: if i%380 > 230 { 1.0 } else { 0.0 }
+            skip: if i%471 == 0 { 1.0 } else { 0.0 }
+            reload: if i%800 == 0 { 1.0 } else { 0.0 }
+        }
+        advance(mut g, input)
+        let v = sample(g, 0.5)
+        for value in packed(v) { digest = (digest*131 + (value*1000.0).to_i64())%2147483647 }
+        for a in v.actors {
+            digest = (digest*131 + (a.x*1000.0).to_i64() + (a.z*1000.0).to_i64()*17)%2147483647
+        }
+    }
+    digest
+}

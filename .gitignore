@@ -1,0 +1,7 @@
+.blood/
+.worktrees/
+.vercel/
+node_modules/
+web/*.wasm
+captures/
+output/

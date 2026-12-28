@@ -1,0 +1,117 @@
+namespace bulletcore
+
+@repr(C) @derive(Copy)
+pub struct Vertex {
+    pub x: f32, pub y: f32, pub z: f32
+    pub nx: f32, pub ny: f32, pub nz: f32
+    pub u: f32, pub v: f32
+    pub rgba: u32
+}
+
+pub struct Mesh {
+    pub vertices: Vec<Vertex> = []
+    pub indices: Vec<u32> = []
+}
+
+pub fn mesh() -> Mesh { Mesh {} }
+
+@derive(Copy)
+priv struct Piece {
+    center: math.Vec3
+    radius: math.Vec3
+    rotation: math.Mat3
+    rgba: u32
+}
+
+priv fn emit_vertex(mut m: Mesh, piece: Piece, point: math.Vec3, normal: math.Vec3, u: f32, v: f32) {
+    let p = piece.rotation.mul_vec3(point.mul(piece.radius)).add(piece.center)
+    let n = piece.rotation.mul_vec3(normal.div(piece.radius).normalize_or_zero())
+    m.vertices.push(Vertex { x: p.x, y: p.y, z: p.z, nx: n.x, ny: n.y, nz: n.z, u, v, rgba: piece.rgba })
+}
+
+priv fn triangle(mut m: Mesh, a: u32, b: u32, c: u32) {
+    m.indices.push(a)
+    m.indices.push(b)
+    m.indices.push(c)
+}
+
+priv fn box_mesh(mut m: Mesh, piece: Piece) {
+    for n in [math.Vec3.Z, math.Vec3.NEG_Z, math.Vec3.X, math.Vec3.NEG_X, math.Vec3.Y, math.Vec3.NEG_Y] {
+        let up = if n.y == 0.0 { math.Vec3.Y } else { math.Vec3.Z.scale(-n.y) }
+        let right = up.cross(n)
+        let base = m.vertices.len().to_u32()
+        for j in 0..2 {
+            for i in 0..2 {
+                let u = i.to_f32()
+                let v = j.to_f32()
+                let p = n.add(right.scale(2.0 * u - 1.0)).add(up.scale(1.0 - 2.0 * v))
+                emit_vertex(mut m, piece, p, n, u, v)
+            }
+        }
+        triangle(mut m, base, base + 2, base + 1)
+        triangle(mut m, base + 1, base + 2, base + 3)
+    }
+}
+
+pub fn part(mut m: Mesh, kind: i32, x: f32, y: f32, z: f32, w: f32, h: f32, d: f32,
+    rx: f32, ry: f32, rz: f32, rgb: u32, material: i32) {
+    let rotation = math.Mat3.from_rotation_z(rz).mul(math.Mat3.from_rotation_y(ry)).mul(math.Mat3.from_rotation_x(rx))
+    let rgba = (material.to_u32() << 24) | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)
+    let piece = Piece { center: math.Vec3.new(x, y, z), radius: math.Vec3.new(w, h, d).scale(0.5), rotation, rgba }
+    if kind == 0 { box_mesh(mut m, piece) }
+    else { round_mesh(mut m, piece, kind) }
+}
+
+priv fn radial(u: f32) -> math.Vec3 {
+    if u == 0.0 || u == 1.0 { return math.Vec3.NEG_Z }
+    let angle = (u - 0.5) * 6.2831853
+    math.Vec3.new(std.f32.sin(angle), 0.0, std.f32.cos(angle))
+}
+
+priv fn cap_mesh(mut m: Mesh, piece: Piece, steps: u64, y: f32, radius: f32) {
+    let center = m.vertices.len().to_u32()
+    let n = math.Vec3.Y.scale(y)
+    emit_vertex(mut m, piece, n, n, 0.5, 0.5)
+    for i in 0..steps {
+        let dir = radial(i.to_f32() / steps.to_f32())
+        emit_vertex(mut m, piece, n.add(dir.scale(radius)), n, 0.5 + dir.x * 0.5, 0.5 + dir.z * y * 0.5)
+        let a = center + 1 + i.to_u32()
+        let b = center + 1 + ((i + 1) % steps).to_u32()
+        if y > 0.0 { triangle(mut m, center, a, b) } else { triangle(mut m, center, b, a) }
+    }
+}
+
+priv fn round_mesh(mut m: Mesh, piece: Piece, kind: i32) {
+    let sphere = kind == 1 || kind == 5 || kind == 7
+    let cone = kind == 3 || kind == 6
+    let steps: u64 = if kind == 7 { 24 } else if kind == 5 { 6 } else if kind == 6 { 4 } else { 12 }
+    let bands: u64 = if sphere { steps / 2 } else { 1 }
+    let top: f32 = if cone { 0.0 } else if kind == 4 { 0.7 } else { 1.0 }
+    let base = m.vertices.len().to_u32()
+    for j in 0..(bands + 1) {
+        let v = j.to_f32() / bands.to_f32()
+        let angle = v * 3.14159265
+        let y = if sphere { std.f32.cos(angle) } else { 1.0 - 2.0 * v }
+        let radius = if sphere {
+            if j == 0 || j == bands { 0.0 } else { std.f32.sin(angle) }
+        } else { top + (1.0 - top) * v }
+        for i in 0..(steps + 1) {
+            let u = i.to_f32() / steps.to_f32()
+            let dir = radial(u)
+            let p = dir.scale(radius).add(math.Vec3.Y.scale(y))
+            let normal = if sphere { p } else { dir.add(math.Vec3.Y.scale((1.0 - top) * 0.5)) }
+            emit_vertex(mut m, piece, p, normal, u, v)
+            if j > 0 && i > 0 {
+                let a = base + ((j - 1) * (steps + 1) + i - 1).to_u32()
+                let b = a + steps.to_u32() + 1
+                // Each pole collapses one edge of its quad.
+                if j > 1 || !(sphere || cone) { triangle(mut m, a, b, a + 1) }
+                if j < bands || !sphere { triangle(mut m, a + 1, b, b + 1) }
+            }
+        }
+    }
+    if !sphere {
+        cap_mesh(mut m, piece, steps, -1.0, 1.0)
+        if !cone { cap_mesh(mut m, piece, steps, 1.0, top) }
+    }
+}
