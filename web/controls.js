@@ -13,7 +13,7 @@ export function bindControls(canvas,restart) {
   ammo.innerHTML = '<i></i>'.repeat(5)
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
-  const victory = byId('victory'), wave = byId('wave')
+  const victory = byId('victory')
   const quality = byId('quality')
   const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
   const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
@@ -47,6 +47,7 @@ export function bindControls(canvas,restart) {
   const keys = new Set(), fingers = new Map()
   let x = 0, y = 0, yaw = 0, pitch = 0, fire = 0, load = 0, skip = 0
   let zoom = 0, scoped = false, drag = null
+  let typed = ''
   const locked = () => document.pointerLockElement === canvas
   function aim(dx,dy) {
     const speed = (.08 - .07 * zoom) * Math.PI / 180 * sensitivity.valueAsNumber / 100
@@ -86,6 +87,11 @@ export function bindControls(canvas,restart) {
       return
     }
     if (e.target === quality) return
+    typed = (typed + e.key).slice(-3)
+    if (typed === 'win') {
+      showVictory([7,4,131.4,526],true)
+      return
+    }
     if (e.code === 'KeyQ' && document.body.classList.contains('play')) {
       quality.selectedIndex = (quality.selectedIndex+1)%quality.length
       quality.dispatchEvent(new Event('change'))
@@ -141,6 +147,7 @@ export function bindControls(canvas,restart) {
   window.addEventListener('pointermove',move)
   for (const type of ['pointerup','pointercancel','lostpointercapture']) window.addEventListener(type,release)
   function clearInput() {
+    typed = ''
     keys.clear()
     for (const pointerId of fingers.keys()) release({pointerId})
     drag = null
@@ -170,6 +177,18 @@ export function bindControls(canvas,restart) {
     else fire = 1
   })
 
+  function showVictory(run,mock=false) {
+    document.body.classList.remove('play')
+    byId('mock').hidden = !mock
+    clearInput()
+    const [shots,heads,longest,distance] = run
+    const kills = 5
+    const values = [shots, (100*kills/shots).toFixed(1)+'%', heads, shots-kills,
+      longest.toFixed(1)+' m', distance.toFixed(1)+' m']
+    victory.querySelectorAll('dd').forEach((el,i)=>el.textContent=values[i])
+    victory.showModal()
+    if (locked()) document.exitPointerLock()
+  }
   victory.oncancel = e => e.preventDefault()
   byId('restart').onclick = () => {
     restart()
@@ -188,17 +207,7 @@ export function bindControls(canvas,restart) {
       return result
     },
     update({view,run},ms=0) {
-      if (view[7] === 4 && !victory.open) {
-        clearInput()
-        const [waves,shots,heads,longest,distance] = run
-        const kills = waves*5
-        const values = [shots, (100*kills/shots).toFixed(1)+'%', heads, shots-kills,
-          longest.toFixed(1)+' m', (distance/1000).toFixed(2)+' km']
-        victory.querySelectorAll('dd').forEach((el,i)=>el.textContent=values[i])
-        victory.showModal()
-        if (locked()) document.exitPointerLock()
-      }
-      if (wave.textContent !== String(run[0])) wave.textContent = run[0]
+      if (view[7] === 4 && !victory.open) showVictory(run)
       if (fps.checked || position.checked) {
         elapsed += ms
         frames++

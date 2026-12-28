@@ -83,8 +83,7 @@ fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
     provide { std.Unsafe } {
         let game = ptr<bulletcore.Game>(base, STATE).read()
         let v = bulletcore.sample(game,alpha)
-        let run = game.run
-        ptr<[f32;5]>(base,324).write([run.wave.to_f32(),run.shots.to_f32(),run.heads.to_f32(),run.longest,run.distance])
+        ptr<[f32;4]>(base,324).write([v.shot.to_f32(),game.heads.to_f32(),game.longest,game.distance])
         v.aspect = aspect
         v.quality = quality
         v.imported = ptr<u32>(base,52).read() > 0

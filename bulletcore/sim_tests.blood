@@ -98,7 +98,7 @@ test "sweeps stop at cover and choose first moving contact" {
     assert shot.point.z > -83.4 && shot.point.z < -83.3
 }
 
-test "last kill holds a short finish then resets all five" {
+test "last kill holds victory despite movement and fire" {
     let g = ready()
     g.frame.alive = 1
     for i in 1u64..5u64 { g.frame.actors[i].alive = false }
@@ -107,7 +107,9 @@ test "last kill holds a short finish then resets all five" {
     assert sample(g, 1.0).phase == 3
     ticks(mut g, 75)
     let v = sample(g, 1.0)
-    assert v.phase == 0 && v.alive == 5 && v.ammo == 5
+    assert v.phase == 4 && v.alive == 0
+    advance(mut g,Input { fire: 1.0, right: 1.0 })
+    assert sample(g,1.0).phase == 4
 }
 
 test "opening rifle return yields immediately to a trigger press" {
@@ -130,7 +132,7 @@ test "parapet occludes low shots and end positions keep heads visible" {
     }
 }
 
-test "all five lethal shots finish on the skyline and restart without intro" {
+test "all five lethal shots finish on the skyline and win" {
     let g = ready()
     for n in 0i32..5i32 {
         let a = g.frame.actors[n.to_u64()]
@@ -147,6 +149,5 @@ test "all five lethal shots finish on the skyline and restart without intro" {
     let finish = sample(g,1.0)
     assert finish.phase == 3 && finish.eye.y > 10.0 && finish.look.y > finish.eye.y
     ticks(mut g,12)
-    let fresh = sample(g,1.0)
-    assert fresh.phase == 0 && fresh.ammo == 5 && fresh.alive == 5
+    assert sample(g,1.0).phase == 4
 }

@@ -1,14 +1,9 @@
 namespace bulletcore
 
 @derive(Copy)
-pub struct Run {
-    pub wave: i32 = 1, pub shots: i32 = 0, pub heads: i32 = 0
-    pub longest: f32 = 0.0, pub distance: f32 = 0.0
-}
-
-@derive(Copy)
 pub struct Game {
-    pub run: Run = Run {}
+    pub heads: i32 = 0
+    pub longest: f32 = 0.0, pub distance: f32 = 0.0
     frame: View
     previous: View
     yaw: f32 = 0.0, pitch: f32 = -0.047024
@@ -114,12 +109,11 @@ priv fn play(mut g: Game, input: Input) {
         g.frame.recoil = 1.0
         g.cycle = 44
         fire(mut g,aim,lock)
-        g.run.shots += 1
         if g.frame.phase == 2 {
-            if g.frame.head { g.run.heads += 1 }
+            if g.frame.head { g.heads += 1 }
             let range = g.frame.eye.distance(g.frame.hit)
-            g.run.longest = std.f32.max(g.run.longest,range)
-            g.run.distance += range
+            g.longest = std.f32.max(g.longest,range)
+            g.distance += range
         }
     }
 }
@@ -149,14 +143,7 @@ pub fn advance(mut g: Game, input: Input) {
             g.frame.bolt = 1.0/45.0
             return
         } else {
-            if g.run.wave == 5 {
-                if g.sequence >= 54 { g.frame.phase = 4 }
-            } else if g.sequence >= 54 || skip {
-                let run = g.run
-                g = round(0)
-                g.run = run
-                g.run.wave += 1
-            }
+            if g.sequence >= 54 { g.frame.phase = 4 }
             return
         }
     }

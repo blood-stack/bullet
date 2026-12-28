@@ -15,7 +15,6 @@ function fail(reason) {
 }
 
 async function start() {
-  const controls = bindControls(canvas,()=>game.reset())
   const play = soundscape()
   async function asset(name) {
     const res = await fetch(new URL(name,import.meta.url))
@@ -28,6 +27,7 @@ async function start() {
       .then(([wasm,pack])=>owner(wasm,pack)),
     texture('./surfaces.webp'),texture('./normals.webp'),texture('./sky.webp')
   ])
+  const controls = bindControls(canvas,()=>game.reset())
   let draw = createRenderer(canvas,maps)
   let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), quality = 0
   let raf, previous, started

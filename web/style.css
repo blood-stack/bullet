@@ -234,14 +234,6 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
 }
 body:has(#settings[open]) canvas { object-fit: cover }
 
-#waves {
-  position: absolute;
-  top: max(58px,env(safe-area-inset-top) + 36px);
-  right: var(--right);
-  font: bold 12px monospace;
-  text-transform: uppercase;
-  text-shadow: 0 1px 4px black;
-}
 #victory {
   width: min(92vw,580px);
   max-width: none;

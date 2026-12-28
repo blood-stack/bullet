@@ -39,7 +39,9 @@ Press Escape or tap pause to open Settings in the [live game](https://bloodstack
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
-Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear five waves of five to win. After the last replay, check your accuracy, headshots, longest kill and total kill range. “Warning shots” are misses. Play again starts a fresh run. Refreshing the page resets progress.
+Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Kill all five to win. There is only one wave. After the last replay, check your accuracy, headshots, longest kill and total kill range. “Warning shots” are misses. Play again starts a fresh run. Refreshing the page resets progress.
+
+For a developer preview, type `win` during play. No console or Enter needed. The screen labels its numbers as mock stats. Play again discards the current run.
 
 | Action | Desktop | Touch |
 |---|---|---|
@@ -76,7 +78,10 @@ For optional browser checks, make playwright-core resolvable through NODE_PATH a
 node tests/palette.cjs http://127.0.0.1:3000/
 node scripts/chrome.cjs http://127.0.0.1:3000/
 node scripts/chrome.cjs http://127.0.0.1:3000/ --measure
+node scripts/victory.cjs http://127.0.0.1:3000/
 ```
+
+The victory check kills five targets in Chrome, then types `win` on a fresh page. Omit the URL to test production.
 
 Leave the benchmark in front for three 60-second samples. The harness rejects focus changes and runs with fewer than ten kills. The optional `--headless` flag measures a separate, offscreen Chrome session. It cannot measure display presentation. See the [manual checks](docs/smoke-tests.md).
 
