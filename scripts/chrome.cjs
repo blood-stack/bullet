@@ -56,10 +56,13 @@ async function shot(page,name) {
 async function shotEffects(page,prefix) {
   // Seek from the opening so even frames shorter than a browser screenshot are reproducible.
   for (const [name,ticks,pitch,scope] of [
-    ['launch',6,0,0],['brass',8,-.13,1],['ricochet',22,-.13,1],['clear',45,-.13,1]
+    ['launch',6,0,0],['chase',21,0,0],['approach',26,0,0],
+    ['brass',8,-.13,1],['ricochet',22,-.13,1],['clear',45,-.13,1]
   ]) {
     const v = await page.evaluate(({ticks,pitch,scope})=>{
       bullet.seek(ticks,[0,0,0,pitch,1,scope])
+      const gl = document.querySelector('#game').getContext('webgl2')
+      if (gl.getError()!==gl.NO_ERROR) throw Error('WebGL error at shot tick '+ticks)
       return Array.from(bullet.view)
     },{ticks,pitch,scope})
     assert.equal(v[29],1)
@@ -67,6 +70,10 @@ async function shotEffects(page,prefix) {
     if (ticks<=8) {
       assert.ok(v[19]<-.5 && v[19]>-4,'projectile clearing the muzzle')
       assert.equal(await page.locator('#scopeView').isVisible(),false)
+    } else if (v[7]===2) {
+      assert.equal(v[28],-1,'still in flight')
+      const behind = v.slice(17,20).reduce((sum,x,i)=>sum+(x-v[i])*v[20+i],0)
+      assert.ok(behind>0,'camera follows the projectile through the approach')
     } else {
       assert.equal(v[12],1,'scope restored after launch')
       assert.equal(v[28]>=0,name==='ricochet')
