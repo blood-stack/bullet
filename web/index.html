@@ -16,7 +16,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://bloodstack.dev/bullet/social-preview.png">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="manifest" href="./site.webmanifest">
   <link rel="preload" href="./bullet.wasm" as="fetch" crossorigin>
@@ -48,13 +47,12 @@
     </select>
   </label>
   <button id="pause" aria-label="Settings" aria-keyshortcuts="Escape" title="Settings (Esc)">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" style="stroke-width:4"/></svg>
+    <img src="./logo.svg" alt="" width="240" height="80">
   </button>
   <div id="stats"></div>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <header class="menu-head">
       <img class="brand-full" src="./logo.svg" alt="" width="240" height="80">
-      <img class="brand-compact" src="./logo-compact.svg" alt="" width="82" height="20">
       <h1 id="settingsTitle" tabindex="-1" autofocus>Settings</h1>
     </header>
     <label>Graphics <select id="preset"></select></label>

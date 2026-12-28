@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Bullet</title>
   <rect width="512" height="512" rx="96" fill="#0c0505"/>
-  <g id="mark">
-    <path fill="#f6d1a1" d="M0-190C10-164 38-126 58-74L58 60H-58L-44-60C-28-126-10-164 0-190Z" transform="translate(245 315) rotate(45)"/>
-    <path fill="#f6d1a1" d="M-34 92H34V172H-34Z" transform="translate(245 315) rotate(45)"/>
-    <path fill="#f33323" d="M332 340C341 357 362 376 362 400A30 30 0 0 1 302 400C302 376 323 357 332 340Z"/>
+  <g>
+    <g transform="translate(204 224) rotate(45)">
+      <path fill="#f6d1a1" d="M0-257C-61-192-92-118-92-34V77H92V-34C92-118 61-192 0-257ZM-92 112H92V163H-92Z"/>
+      <path fill="#f33323" d="M202-184C193-124 116-42 116 21A86 86 0 0 0 288 21C288-42 211-124 202-184Z"/>
+    </g>
   </g>
 </svg>

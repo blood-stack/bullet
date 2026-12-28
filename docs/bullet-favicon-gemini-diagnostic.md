@@ -96,7 +96,7 @@ This doc records a design decision at `b1962bd`, 2026-12-28. Append a new dated 
 
 ## 2026-12-28 build snapshot
 
-Direction A shipped: the heavy sniper round with a deliberate blood drop on a `#0c0505` plate. The owner supplied [the logo sheet](../assets/logo-set.png) with target sizes for the browser tab, maskable 512 px icon, 180 px Apple touch icon and the pause-menu wordmark. The mark now lives in `web/favicon.svg` with generated 16, 32, 192, 512 maskable and 180 px PNGs. The pause menu carries a 240 × 80 textured wordmark and switches to an 82 × 20 compact lockup on short or narrow viewports.
+Direction A shipped: the heavy sniper round with a deliberate blood drop on a `#0c0505` plate. The owner supplied [the logo sheet](../assets/logo-set.png) with target sizes for the browser tab, maskable 512 px icon, 180 px Apple touch icon and the pause-menu wordmark. The mark now lives in `web/favicon.svg` with a maskable SVG and a 180 px Apple touch PNG. The 45-degree blood drop is larger and the bullet is heavier. The top-left BULLET wordmark is the Settings button; the pause menu shows a larger 240 × 80 textured lockup.
 
 The 16 px proof keeps the drop as a solid red pixel cluster. Browser-tab chrome and OS home-screen rendering remain unverified on physical devices.
 

@@ -41,19 +41,18 @@ Both recordings use [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/
 
 ## Brand mark and app icons
 
-The 2026-12-28 sheet [logo-set.png](../assets/logo-set.png) defines the shipped mark: a bone sniper round with a blood drop on a `#0c0505` plate. It is a flat three-colour glyph, so it stays legible when a browser draws it at 16 pixels. The SVG is the source of truth; `scripts/icons.sh` regenerates the raster set with ImageMagick.
+The 2026-12-28 sheet [logo-set.png](../assets/logo-set.png) and the Astra high [raster proof](../assets/logo-proof.png) define the shipped mark: a heavy bone sniper round with a large 45-degree blood drop on a `#0c0505` plate. It is a flat three-colour glyph, so it stays legible when a browser draws it at 16 pixels. The SVG is the source of truth; `scripts/icons.sh` regenerates the 180 px Apple touch raster with ImageMagick.
 
 | File | Use |
 |---|---|
-| `web/favicon.svg` | Scalable browser tab icon with the rounded plate |
-| `web/favicon-16.png`, `web/favicon-32.png` | Legacy tab sizes |
+| `web/favicon.svg` | Scalable browser tab icon with the rounded plate and the 45-degree blood drop |
+| `web/icon-maskable.svg` | Full-bleed maskable icon inside the 409.6 px safe circle |
 | `web/apple-touch-icon.png` | 180 px opaque iOS icon, 70 percent artwork inside the plate |
-| `web/icon-192.png` | Web app manifest icon |
-| `web/icon-maskable-512.png` | Full-bleed maskable icon inside the 409.6 px safe circle |
-| `web/logo.svg` | Textured pause-menu wordmark, 240 × 80 |
-| `web/logo-compact.svg` | Compact landscape header lockup, 82 × 20 |
+| `web/logo.svg` | Textured wordmark for the top-left Settings button and the pause menu |
 
-The wordmark letterforms are outlines from [Anton](https://github.com/googlefonts/AntonFont), licensed under the [SIL Open Font License 1.1](anton-ofl.txt). The outlines are baked into the SVG, so the game loads no font at runtime and makes no third-party asset request. The sheet names the target sizes and the compact header breakpoint; the dialog swaps to the compact lockup on short or narrow viewports.
+The top-left BULLET wordmark is the Settings button on the game screen; on short screens the pause menu shows the same lockup scaled to 110 px. The larger SVG set keeps the whole game under the 1 MB gzip guard, so the raster size ladder is not shipped. Browsers that need a raster app icon use the 180 px Apple touch PNG.
+
+The wordmark letterforms are outlines from [Anton](https://github.com/googlefonts/AntonFont), licensed under the [SIL Open Font License 1.1](anton-ofl.txt). The outlines are baked into the SVG, so the game loads no font at runtime and makes no third-party asset request.
 
 ```sh
 scripts/icons.sh

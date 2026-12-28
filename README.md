@@ -35,7 +35,7 @@ The server builds the module and serves only `web/` on a free port. With Tailsca
 
 ## Usage
 
-Press Escape or tap pause to open Settings in the [live game](https://bloodstack.dev/bullet/).
+Press Escape or tap the BULLET wordmark at the top left to open Settings in the [live game](https://bloodstack.dev/bullet/).
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
@@ -50,7 +50,7 @@ For a developer preview, type `win` during play. No console or Enter needed. The
 | Fire | Left click or Space | Bullet button |
 | Scope | Right-click to toggle zoom | Tap the sight to toggle |
 | Skip a replay | Click or use a movement key | Tap the view |
-| Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
+| Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap the BULLET wordmark at the top left, then Resume. |
 | Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
 | Graphics | Press Q to cycle, or choose a preset in Settings | Tap the upper-right selector |
 
