@@ -1,4 +1,4 @@
-import {owner, scheduler, qualityControl, bufferSize} from './runtime.js'
+import {owner, scheduler, qualityControl, bufferSize, pacer} from './runtime.js'
 import {createRenderer} from './renderer.js'
 import {bindControls} from './controls.js'
 import {soundscape} from './audio.js'
@@ -29,17 +29,27 @@ async function start() {
   ])
   const controls = bindControls(canvas,()=>game.reset())
   let draw = createRenderer(canvas,maps)
-  let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), quality = 0
-  let raf, previous, started
+  let ready = performance.now(), step = scheduler(ready), adapt = qualityControl(), gate = null, quality = 0
+  let raf, previous, started, drawn, clock
   function frame(now) {
     try {
       if (controls.paused) {
         step = null
+        gate = null
         previous = undefined
+        drawn = undefined
+        clock = undefined
       } else if (!metrics?.paused) {
+        const t = Math.max(now,ready)
+        const raw = clock === undefined ? 0 : Math.min(100,Math.max(0,t-clock))
+        clock = t
+        gate ??= pacer()
+        if (!gate(raw)) { raf = requestAnimationFrame(frame); return }
         step ??= scheduler(now)
-        const {ticks,alpha,ms} = step(now)
-        quality = adapt(ms,controls.quality)
+        const {ticks,alpha} = step(now)
+        const gap = drawn === undefined ? raw : now-drawn
+        drawn = now
+        quality = adapt(raw,controls.quality)
         const [width,height] = bufferSize(innerWidth,innerHeight,devicePixelRatio,quality,controls.quality)
         const begin = performance.now()
         if (ticks) {
@@ -53,7 +63,7 @@ async function start() {
         const data = game.frame(alpha,width/height,quality)
         const beforeDraw = performance.now()
         draw(data,width,height,quality)
-        controls.update(data,ms)
+        controls.update(data,gap)
         play(data.view)
         if (metrics) {
           const v = data.view, end = performance.now()
@@ -78,6 +88,8 @@ async function start() {
       game.reset()
       ready = performance.now()
       step = scheduler(ready)
+      gate = null
+      clock = undefined
       if (!keepQuality) { adapt = qualityControl(); quality = 0 }
       if (!keepQuality) previous = undefined
       started = metrics.impact = metrics.handoff = undefined
@@ -103,10 +115,12 @@ async function start() {
       draw = createRenderer(canvas,maps)
       ready = performance.now()
       step = scheduler(ready)
+      gate = null
+      clock = undefined
       raf = requestAnimationFrame(frame)
     } catch (reason) { fail(reason) }
   })
-  document.addEventListener('visibilitychange',()=>{step = scheduler(performance.now())})
+  document.addEventListener('visibilitychange',()=>{step = scheduler(performance.now()); gate = null; clock = undefined})
   raf = requestAnimationFrame(frame)
 }
 

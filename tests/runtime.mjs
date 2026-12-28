@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {scheduler,qualityControl,bufferSize} from '../web/runtime.js'
+import {scheduler,qualityControl,bufferSize,pacer} from '../web/runtime.js'
 
 test('frame timing preserves input across high refresh and bounds background catch-up',()=>{
   const tick = scheduler()
@@ -30,6 +30,25 @@ test('reduce optional effects before lowering resolution, recover with headroom'
   assert.equal(level,0)
 })
 
+test('Auto polls one-second FPS windows and holds the level that sustains 60',()=>{
+  const auto = qualityControl()
+  const cost = [21,17.8,14.5,11,9] // This GPU misses 60 Hz until level 2.
+  let level = 0, stable = 0, counted = 0
+  for(let i=0;i<3600;i++) {
+    level = auto(cost[level])
+    if (i>=600) { counted++; if (level===2) stable++ }
+  }
+  assert.equal(level,2)
+  assert.ok(stable/counted>=.85,'level 2 held '+Math.round(100*stable/counted)+'% of the sample')
+})
+
+test('Auto falls to the lowest level when every level misses 60',()=>{
+  const auto = qualityControl()
+  let level
+  for(let i=0;i<64;i++) level=auto(380)
+  assert.equal(level,4)
+})
+
 test('Auto scales dynamically, fixed modes persist a distinct budget up to native 4K',()=>{
   const auto = qualityControl()
   for(let i=0;i<160;i++) auto(32)
@@ -48,6 +67,15 @@ test('the first delayed animation callback starts at draw time after GPU setup',
   const tick=scheduler(2479)
   assert.equal(tick(1256).ticks,0)
   assert.equal(tick(2495.7).ticks,1)
+})
+
+test('frame submission stays at 60 Hz on faster displays',()=>{
+  for(const hz of [60,75,90,120,144,240]) {
+    const gate=pacer()
+    let draws=0
+    for(let i=0;i<hz*10;i++) if(gate(1000/hz)) draws++
+    assert.ok(Math.abs(draws-600)<=1,'draws '+draws+' at '+hz+' Hz')
+  }
 })
 
 test('Auto copes with persistent slow GPU frames while ignoring a single long stall',()=>{

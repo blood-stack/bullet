@@ -61,6 +61,8 @@ The final benchmark used three 60-second samples with Auto, a 1920 × 1080 viewp
 
 The combined rate was 49.55 callbacks/s. Auto held native resolution for 6,917 of 8,919 frames. No sample reached the 60 FPS goal. P95 simulation and draw submission were each 0.6 ms, excluding GPU completion. Frame delivery still stalls on this shared host. The earlier on-screen issues are documented in the original plan. Use the manual checks on a dedicated display and a physical phone before making a sustained frame-rate claim.
 
+The later [adaptive 60 FPS quality](adaptive-quality.md) pass replaced the frame-time accumulator with one-second FPS windows, cautious upgrade probes and a 60 Hz submission pacer. Three more 60-second headless samples recorded 38.55, 40.05 and 42.65 callbacks/s. The stall share was about 10% at Epic, High and Medium, and lowering the buffer to 1109 × 624 did not reduce it. CPU submission stayed at 0.2 ms median. This host's stalls are not GPU-load-bound, so the new controller cannot remove them; the pacer only stops faster displays from submitting more than 60 frames.
+
 ## Production review
 
 - The final live Chrome run measured 2.72 seconds from navigation to the first frame submission. From graphics readiness, impact took 541 ms and control returned in 1,208 ms. The full-width 8× sight, lethal close-up, reload, skip, movement and drag fallback passed.
