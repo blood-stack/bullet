@@ -1,0 +1,145 @@
+import {vertex,fragment,fullscreen,sky,composite} from './shaders.js'
+
+function program(gl,vs,fs) {
+  const id = gl.createProgram()
+  const shaders = [vs,fs].map((source,i) => {
+    const shader = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER)
+    gl.shaderSource(shader,source)
+    gl.compileShader(shader)
+    gl.attachShader(id,shader)
+    gl.deleteShader(shader)
+    return shader
+  })
+  gl.linkProgram(id)
+  if (!gl.getProgramParameter(id,gl.LINK_STATUS)) {
+    throw Error(shaders.map(s => gl.getShaderInfoLog(s)).join('\n') + gl.getProgramInfoLog(id))
+  }
+  const bindings = {id}
+  for (let i=0; i<gl.getProgramParameter(id,gl.ACTIVE_UNIFORMS); i++) {
+    const {name} = gl.getActiveUniform(id,i)
+    bindings[name] = gl.getUniformLocation(id,name)
+  }
+  return bindings
+}
+
+function camera(v) {
+  const dx = v[3]-v[0], dy = v[4]-v[1], dz = v[5]-v[2]
+  const h = Math.hypot(dx,dz), length = Math.hypot(h,dy)
+  const x = dx/h, z = dz/h, y = dy/length
+  return [-z,0,x, -x*y,h/length,-z*y, dx/length,y,dz/length]
+}
+
+export function createRenderer(canvas) {
+  const gl = canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'})
+  if (!gl) throw Error('WebGL2 unavailable')
+  const world = program(gl,vertex,fragment)
+  const clouds = program(gl,fullscreen,sky)
+  const finish = program(gl,fullscreen,composite)
+  const target = gl.createFramebuffer(), scene = gl.createTexture(), depth = gl.createRenderbuffer()
+  gl.bindTexture(gl.TEXTURE_2D,scene)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+  gl.bindRenderbuffer(gl.RENDERBUFFER,depth)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,scene,0)
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth)
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA)
+  const vao = gl.createVertexArray()
+  const instances = gl.createBuffer()
+  let width, height, uploaded = false
+  function upload(frame) {
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER,frame.vertices,gl.STATIC_DRAW)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer())
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,frame.indices,gl.STATIC_DRAW)
+    gl.vertexAttribPointer(0,3,gl.FLOAT,false,36,0)
+    gl.vertexAttribPointer(1,3,gl.FLOAT,false,36,12)
+    gl.vertexAttribPointer(2,2,gl.FLOAT,false,36,24)
+    gl.vertexAttribPointer(3,4,gl.UNSIGNED_BYTE,true,36,32)
+    for (let i=0; i<8; i++) gl.enableVertexAttribArray(i)
+    gl.bindBuffer(gl.ARRAY_BUFFER,instances)
+    for (let i=4; i<8; i++) gl.vertexAttribDivisor(i,1)
+    uploaded = true
+  }
+
+  function batch(rows,group) {
+    const j = group*4, count = rows[j+1], copies = rows[j+3]
+    if (!count || !copies) return
+    const offset = rows[j+2]*64
+    for (let i=0; i<4; i++) gl.vertexAttribPointer(i+4,4,gl.FLOAT,false,64,offset+i*16)
+    gl.drawElementsInstanced(gl.TRIANGLES,count,gl.UNSIGNED_INT,rows[j]*4,copies)
+  }
+
+  return function draw(frame,w,h,quality) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target)
+    if (width !== w || height !== h) {
+      canvas.width = width = w
+      canvas.height = height = h
+      gl.viewport(0,0,w,h)
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+      gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h)
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error('Incomplete scene framebuffer')
+    }
+    const v = frame.view, rows = frame.scene, aspect = w/h, basis = camera(v)
+    const f = Math.min(1,aspect/(v[7]===0 ? .75 : 1))/Math.tan(v[6]*Math.PI/360)
+    const cinema = v[7]===1 || v[7]===2
+    const flash = v[28]<0 ? 0 : Math.exp(-v[28]*21)
+    gl.clear(gl.DEPTH_BUFFER_BIT)
+    for (const pass of [clouds,world]) {
+      gl.useProgram(pass.id)
+      gl.uniformMatrix3fv(pass.basis,false,basis)
+      gl.uniform2f(pass.focal,f/aspect,f)
+      gl.uniform1i(pass.quality,quality)
+      if (pass===clouds) {
+        gl.uniform1f(pass.time,v[9])
+        gl.drawArrays(gl.TRIANGLES,0,3)
+      }
+    }
+    gl.bindVertexArray(vao)
+    if (!uploaded) upload(frame)
+    gl.bufferData(gl.ARRAY_BUFFER,frame.instances,gl.STREAM_DRAW)
+    gl.uniform3f(world.eye,v[0],v[1],v[2])
+    gl.uniform3f(world.hit,v[23],v[24],v[25])
+    gl.uniform1f(world.flash,flash)
+    gl.uniform1f(world.focus,Math.hypot(v[3]-v[0],v[4]-v[1],v[5]-v[2])+.55)
+    gl.uniform1i(world.weapon,0)
+    gl.uniform1f(world.nearZ,.045)
+    gl.enable(gl.DEPTH_TEST)
+    gl.enable(gl.CULL_FACE)
+    for (let i=0; i<28; i++) if (i!==23) batch(rows,i)
+    gl.enable(gl.BLEND)
+    gl.depthMask(false)
+    batch(rows,23)
+    batch(rows,32)
+    gl.depthMask(true)
+    gl.disable(gl.BLEND)
+
+    if (rows[28*4+3]) {
+      const gun = 1/Math.tan(50*Math.PI/360)
+      gl.clear(gl.DEPTH_BUFFER_BIT)
+      gl.uniformMatrix3fv(world.basis,false,[1,0,0,0,1,0,0,0,-1])
+      gl.uniform2f(world.focal,gun/aspect,gun)
+      gl.uniform1f(world.nearZ,.009)
+      gl.uniform3f(world.eye,0,0,0)
+      gl.uniform1i(world.weapon,1)
+      gl.uniform1f(world.flash,0)
+      for (let i=28; i<32; i++) batch(rows,i)
+    }
+    gl.disable(gl.CULL_FACE)
+    gl.disable(gl.DEPTH_TEST)
+    gl.bindVertexArray(null)
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,quality<3 ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR)
+    if (quality<3) gl.generateMipmap(gl.TEXTURE_2D)
+    gl.useProgram(finish.id)
+    gl.uniform1i(finish.quality,quality)
+    gl.uniform1f(finish.flash,flash)
+    gl.uniform1i(finish.cinema,+cinema)
+    gl.uniform1f(finish.chase,cinema && v[28]<0 ? 1 : 0)
+    const dx=v[23]-v[0], dy=v[24]-v[1], dz=v[25]-v[2]
+    const dot = i => basis[i]*dx+basis[i+1]*dy+basis[i+2]*dz
+    const scale = flash ? .5*f/Math.max(.01,dot(6)) : 0
+    gl.uniform2f(finish.center,.5+scale*dot(0)/aspect,.5+scale*dot(3))
+    gl.drawArrays(gl.TRIANGLES,0,3)
+  }
+}

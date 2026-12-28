@@ -1,0 +1,109 @@
+:root {
+  color: #e6ffff;
+  background: #04101c;
+  color-scheme: dark;
+  --cyan: #88fff8;
+  --hot: #ff4056;
+  --left: max(24px,env(safe-area-inset-left));
+  --right: max(24px,env(safe-area-inset-right));
+  --bottom: max(22px,env(safe-area-inset-bottom));
+}
+body, canvas, #hud, #touch { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; overflow: hidden }
+body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+canvas { cursor: none; outline: 0 }
+#hud, #touch, svg, i { pointer-events: none }
+#hud, #touch { opacity: 0 }
+.play #hud, .play #touch { opacity: 1; transition: opacity .16s }
+#ammo, #remaining {
+  position: absolute;
+  top: max(22px,env(safe-area-inset-top));
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  filter: drop-shadow(0 1px 3px #000);
+  z-index: 2;
+}
+#ammo { left: var(--left); transform: skew(-11deg) }
+#ammo i {
+  width: 6px;
+  height: 21px;
+  background: currentColor;
+  color: var(--cyan);
+  clip-path: polygon(50% 0,86% 21%,86% 35%,100% 39%,100% 84%,0 84%,0 39%,14% 35%,14% 21%,50% 0,50% 91%,100% 91%,100% 100%,0 100%,0 91%,50% 91%);
+}
+#ammo .spent { color: #bedde755 }
+#remaining { right: var(--right); font: 20px/1 system-ui }
+#remaining svg { color: var(--hot); width: 26px; stroke-width: 2.3 }
+svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+#reticle, #scopeView {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+}
+#reticle {
+  width: 3px;
+  height: 3px;
+  background: white;
+  filter: drop-shadow(0 0 2px #001);
+  z-index: 1;
+}
+#reticle::before, #reticle::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: -13px;
+  width: 29px;
+  height: 1px;
+  background: linear-gradient(to right,#fff 28%,transparent 28% 72%,#fff 72%);
+}
+#reticle::after { transform: rotate(90deg) }
+#scopeView { display: none }
+.scoped #reticle { background: var(--hot); box-shadow: 0 0 4px red }
+.scoped #reticle::before, .scoped #reticle::after { display: none }
+.scoped #scopeView {
+  display: block;
+  width: 94vmin;
+  height: 94vmin;
+  background:
+    radial-gradient(circle,transparent 60%,#00162247 67%,#000 71%),
+    linear-gradient(#071015,#071015) center / 100% 1px no-repeat,
+    linear-gradient(#071015,#071015) center / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg,#01080b 0 1px,transparent 1px 5vmin) center / 60vmin 1.3vmin no-repeat,
+    repeating-linear-gradient(#01080b 0 1px,transparent 1px 5vmin) center / 1.3vmin 60vmin no-repeat;
+  box-shadow: 0 0 0 110vmax #000e, inset 0 0 0 4px #000;
+}
+#touch { display: none }
+@media (any-pointer: coarse), (hover: none) {
+  #touch { display: block }
+  .play #touch > * { pointer-events: auto }
+}
+#stick, button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: var(--right);
+  bottom: var(--bottom);
+  border: 1px solid #dbffff70;
+  border-radius: 50%;
+  box-shadow: inset 0 0 12px #04132088, 0 2px 12px #02051555;
+  color: inherit;
+  background: #09172277;
+  -webkit-tap-highlight-color: transparent;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  touch-action: none;
+}
+#stick { left: var(--left); bottom: calc(var(--bottom) + 24px); width: 112px; height: 112px }
+#stick i { width: 40px; height: 40px; border-radius: 50%; background: #d6ffff59; border: 1px solid #ffffffa3 }
+#fire { bottom: calc(var(--bottom) + 65px); height: 78px; width: 78px; border-color: #ff9f9f; background: #981c3277 }
+#scope { bottom: calc(var(--bottom) + 154px) }
+button:active, #scope[aria-pressed=true] { background: #23cece9c; border-color: var(--cyan) }
+#fire:active { background: var(--hot) }
+#reload.busy svg { animation: spin 1s linear infinite }
+#ammo.busy { opacity: .45 }
+@keyframes spin { to { transform: rotate(360deg) } }
+#error { position: absolute; inset: 45% 10% auto; text-align: center; font: 16px system-ui }
