@@ -1,0 +1,141 @@
+namespace bulletcore
+
+@derive(Copy)
+struct Contact {
+    victim: i32 = -1, head: bool = false
+    point: math.Vec3 = math.Vec3.ZERO
+    seconds: f32 = 0.0
+}
+
+fn center(a: Actor, head: bool) -> math.Vec3 {
+    math.Vec3.new(a.x, if head { 5.0 } else { 3.25 }, a.z)
+}
+
+// Return the segment fraction entering a unit sphere in scaled target space.
+fn entry(offset: math.Vec3, delta: math.Vec3, head: bool) -> f32 {
+    let radii = if head { math.Vec3.new(0.65,0.65,0.65) } else { math.Vec3.new(1.0,1.2,0.65) }
+    let p = offset.div(radii)
+    let d = delta.div(radii)
+    let c = p.length_sq()-1.0
+    if c <= 0.0 { return 0.0 }
+    let b = p.dot(d)
+    let a = d.length_sq()
+    let disc = b*b-a*c
+    if b >= 0.0 || disc < 0.0 { return 2.0 }
+    (-b-std.f32.sqrt(disc))/a
+}
+
+fn obstruction(origin: math.Vec3, delta: math.Vec3) -> f32 {
+    let near = 2.0f32
+    for i in 0i32..3i32 {
+        let box = if i < 2 { cover(i) } else {
+            Cover { center: math.Vec3.new(0.0,3.775,-5.0), size: math.Vec3.new(32.0,7.55,0.22) }
+        }
+        let p = origin.sub(box.center)
+        let r = box.size.scale(0.5)
+        let lo = 0.0f32
+        let hi = 1.0f32
+        let pos = [p.x,p.y,p.z]
+        let dir = [delta.x,delta.y,delta.z]
+        let extent = [r.x,r.y,r.z]
+        for j in 0u64..3u64 {
+            if dir[j].abs() < 0.000001 {
+                if pos[j].abs() > extent[j] { hi = -1.0 }
+            } else {
+                let t = -pos[j]/dir[j]
+                let width = extent[j]/dir[j].abs()
+                lo = std.f32.max(lo,t-width)
+                hi = std.f32.min(hi,t+width)
+            }
+        }
+        if lo <= hi { near = std.f32.min(near,lo) }
+    }
+    near
+}
+
+// Prefer the actual first silhouette under the reticle, then the nearest angular head.
+fn acquire(v: View, aim: math.Vec3) -> i32 {
+    let best = -1i32
+    let angle = if v.scope > 0.0 { 0.000144f32 } else { 0.0025f32 }
+    let ray = aim.scale(220.0)
+    let first = obstruction(v.eye,ray)
+    let contact = -1i32
+    for i in 0i32..8i32 {
+        let a = v.actors[i.to_u64()]
+        if !a.alive { continue }
+        for head in [true,false] {
+            let t = entry(v.eye.sub(center(a,head)),ray,head)
+            if t <= 1.0 && t < first {
+                first = t
+                contact = if head { i } else { -1 }
+            }
+        }
+        let d = center(a,true).sub(v.eye)
+        let error = aim.distance_sq(d.normalize_or_zero())
+        if error < angle && obstruction(v.eye,d) > 1.0 {
+            angle = error
+            best = i
+        }
+    }
+    if first <= 1.0 { contact } else { best }
+}
+
+fn trajectory(origin: math.Vec3, launch: math.Vec3, t: f32) -> math.Vec3 {
+    origin.add(launch.scale(t)).sub(math.Vec3.Y.scale(4.905*t*t))
+}
+
+fn trace(v: View, launch: math.Vec3, motion: [math.Vec3; 8]) -> Contact {
+    let p = v.eye
+    for tick in 0i32..33i32 {
+        let t = tick.to_f32()/60.0
+        let next = trajectory(v.eye,launch,t+1.0/60.0)
+        let d = next.sub(p)
+        let first = obstruction(p,d)
+        let hit = Contact {}
+        for i in 0i32..8i32 {
+            let j = i.to_u64()
+            let a = v.actors[j]
+            if !a.alive { continue }
+            let relative = d.sub(motion[j].scale(1.0/60.0))
+            for head in [true,false] {
+                let offset = p.sub(center(a,head)).sub(motion[j].scale(t))
+                let f = entry(offset,relative,head)
+                if f <= 1.0 && f < first {
+                    first = f
+                    hit = Contact { victim: i, head, point: p.add(d.scale(f)), seconds: t+f/60.0 }
+                }
+            }
+        }
+        if first <= 1.0 { return hit }
+        p = next
+    }
+    Contact {}
+}
+
+fn fire(mut g: Game, aim: math.Vec3, lock: i32) {
+    let launch = aim.scale(420.0)
+    if lock >= 0 {
+        let i = lock.to_u64()
+        let d = center(g.frame.actors[i],true).sub(g.frame.eye)
+        let t = d.length()/420.0
+        launch = d.add(g.velocity[i].scale(t)).add(math.Vec3.Y.scale(4.905*t*t)).normalize_or_zero().scale(420.0)
+    }
+    let hit = trace(g.frame,launch,g.velocity)
+    if hit.victim < 0 { return }
+    g.launch = launch
+    g.flight = hit.seconds
+    g.sequence = 0
+    g.frame.phase = 2
+    g.frame.time = 0.0
+    g.frame.victim = hit.victim
+    g.frame.head = hit.head
+    g.frame.hit = hit.point
+    g.frame.alive -= 1
+    let i = hit.victim.to_u64()
+    let a = g.frame.actors[i]
+    a.alive = false
+    a.x += g.velocity[i].x*hit.seconds
+    a.z += g.velocity[i].z*hit.seconds
+    a.yaw = std.f32.atan2(-launch.x,-launch.z)
+    g.frame.actors[i] = a
+}

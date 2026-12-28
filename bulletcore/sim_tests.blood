@@ -1,0 +1,153 @@
+namespace bulletcore
+
+priv fn ticks(mut g: Game, n: i32) {
+    for _ in 0i32..n { advance(mut g, Input {}) }
+}
+
+priv fn ready() -> Game {
+    let g = start()
+    advance(mut g, Input { skip: 1.0 })
+    g
+}
+
+test "opening flies, strikes, cycles, hands over and interpolates" {
+    let g = start()
+    let first = sample(g, 1.0)
+    assert first.phase == 1 && first.impact < 0.0
+    assert first.eye.x > 0.5 && first.bullet.z > -10.0
+    ticks(mut g, 20)
+    let v = sample(g, 1.0)
+    assert v.bullet.z < -40.0 && v.bullet.z < sample(g, 0.5).bullet.z
+    ticks(mut g, 12)
+    let hit = sample(g, 1.0)
+    assert hit.head && hit.impact >= 0.0 && hit.look.distance(hit.hit) < 1.0
+    ticks(mut g, 25)
+    let zoom = sample(g, 1.0)
+    assert zoom.fov < hit.fov && zoom.impact > 0.4
+    ticks(mut g, 26)
+    assert sample(g, 1.0).bolt > 0.0
+    ticks(mut g, 37)
+    let play = sample(g, 1.0)
+    assert play.bolt == 0.0 && play.alive == 8 && play.ammo == 5
+    advance(mut g, Input { fire: 1.0 })
+    assert sample(g, 1.0).phase == 2
+}
+
+test "lethal shots freeze play, retain victim, support skip and block double fire" {
+    let g = start()
+    advance(mut g, Input { fire: 1.0 })
+    let v = sample(g, 1.0)
+    assert v.head && v.phase == 2 && v.victim == 0
+    assert v.alive == 7 && v.ammo == 4 && !v.actors[0].alive
+    ticks(mut g, 20)
+    let later = sample(g, 1.0)
+    assert later.clock == v.clock && later.actors[1].x == v.actors[1].x
+    advance(mut g, Input { skip: 1.0 })
+    advance(mut g, Input { fire: 1.0 })
+    assert sample(g, 1.0).ammo == 4
+    let z = sample(g, 1.0).actors[1].z
+    ticks(mut g, 50)
+    assert sample(g, 1.0).actors[1].z > z
+    advance(mut g, Input { reload: 1.0 })
+    assert sample(g, 1.0).reload > 0.0
+    ticks(mut g, 110)
+    assert sample(g, 1.0).ammo == 5
+}
+
+test "aim keeps torso, leads moving head and compensates drop" {
+    let body = ready()
+    advance(mut body, Input { pitch: -0.0205, fire: 1.0 })
+    let v = sample(body, 1.0)
+    assert v.phase == 2 && !v.head && v.hit.y < 4.0
+    let head = ready()
+    advance(mut head, Input { yaw: 0.023, fire: 1.0 })
+    let h = sample(head, 1.0)
+    assert h.phase == 2 && h.head && h.hit.x > -0.6
+    assert h.direction.y > (h.hit.y-9.0)/85.0
+}
+
+test "rooftop limits, zoom, automatic cycling and empty magazine" {
+    let g = ready()
+    for _ in 0..300 { advance(mut g, Input { right: 1.0, forward: 1.0, scope: 1.0 }) }
+    let v = sample(g, 1.0)
+    assert v.eye.x == 12.0 && v.eye.z == -2.0
+    assert v.fov > 3.43 && v.fov < 3.45
+    advance(mut g, Input { pitch: 0.7 })
+    for _ in 0..5 {
+        advance(mut g, Input { fire: 1.0 })
+        ticks(mut g, 48)
+    }
+    let empty = sample(g, 1.0)
+    assert empty.ammo == 0 && empty.reload > 0.0
+    ticks(mut g, 100)
+    assert sample(g, 1.0).ammo == 5
+}
+
+test "sweeps stop at cover and choose first moving contact" {
+    let g = ready()
+    for i in 0u64..8u64 { g.frame.actors[i].alive = false }
+    g.frame.actors[0] = Actor { x: -25.0, z: -95.0 }
+    let aim = math.Vec3.new(-25.0, -4.0, -95.0).normalize_or_zero()
+    assert acquire(g.frame, aim) == -1
+    assert trace(g.frame, aim.scale(420.0), g.velocity).victim == -1
+    g.frame.actors[1] = Actor { x: -1.0, z: -84.0 }
+    g.velocity[1] = math.Vec3.new(5.0, 0.0, 0.0)
+    g.frame.actors[2] = Actor { x: 0.0, z: -171.0 }
+    let shot = trace(g.frame, math.Vec3.new(0.0, -19.02, -420.0), g.velocity)
+    assert shot.victim == 1 && shot.head
+    assert shot.point.z > -83.4 && shot.point.z < -83.3
+}
+
+test "last kill holds a short finish then resets all eight" {
+    let g = ready()
+    g.frame.alive = 1
+    for i in 1u64..8u64 { g.frame.actors[i].alive = false }
+    advance(mut g, Input { fire: 1.0 })
+    ticks(mut g, 72)
+    assert sample(g, 1.0).phase == 3
+    ticks(mut g, 75)
+    let v = sample(g, 1.0)
+    assert v.phase == 0 && v.alive == 8 && v.ammo == 5
+}
+
+test "opening rifle return yields immediately to a trigger press" {
+    let g = start()
+    ticks(mut g, 82)
+    advance(mut g, Input { fire: 1.0 })
+    assert sample(g,1.0).phase == 2
+}
+
+test "parapet occludes low shots and end positions keep heads visible" {
+    let g = ready()
+    g.frame.eye.z = 4.0
+    assert obstruction(g.frame.eye,math.Vec3.new(0.0,-5.75,-19.0)) < 1.0
+    advance(mut g,Input { pitch: 0.5, fire: 1.0 })
+    ticks(mut g, 7200)
+    let v = sample(g,1.0)
+    for a in v.actors {
+        assert a.z > -24.0
+        assert obstruction(v.eye,center(a,true).sub(v.eye)) > 1.0
+    }
+}
+
+test "all eight lethal shots finish on the skyline and restart without intro" {
+    let g = ready()
+    for n in 0i32..8i32 {
+        if n == 5 { ticks(mut g,95) }
+        let a = g.frame.actors[n.to_u64()]
+        let target = center(a,true).sub(g.frame.eye)
+        let yaw = std.f32.atan2(target.x,-target.z)-g.yaw
+        let pitch = std.f32.atan2(target.y,std.f32.sqrt(target.x*target.x+target.z*target.z))-g.pitch
+        advance(mut g,Input { yaw, pitch, fire: 1.0 })
+        let v = sample(g,1.0)
+        assert v.phase == 2 && v.victim == n && v.alive == 7-n
+        ticks(mut g,72)
+        if n < 7 { ticks(mut g,46) }
+    }
+    ticks(mut g,43)
+    let finish = sample(g,1.0)
+    assert finish.phase == 3 && finish.eye.y > 10.0 && finish.look.y > finish.eye.y
+    ticks(mut g,12)
+    let fresh = sample(g,1.0)
+    assert fresh.phase == 0 && fresh.ammo == 5 && fresh.alive == 8
+}
