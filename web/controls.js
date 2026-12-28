@@ -10,13 +10,23 @@ export function bindControls(canvas,restart) {
   scope.innerHTML = icon('M16 5a11 11 0 1 0 .01 0M16 1v10m0 10v10M1 16h10m10 0h10M15 16h2')
   byId('fire').innerHTML = icon('M4 21L18 7Q23 3 29 3Q29 9 25 14L11 28ZM16 9l7 7M2 24l6 6')
   reload.innerHTML = icon('M26 13a10.5 10.5 0 1 0 -1 9M26 5v8h-8')
-  ammo.innerHTML = '<i></i>'.repeat(5)
+  ammo.innerHTML = '<i></i>'.repeat(5) + '<b></b>'
   remaining.innerHTML = icon('M4 4l6 6 6-2 6 2 6-6-2 14-5 4-1 5h-8l-1-5-5-4ZM9 15l4 2m10-2-4 2M16 24v3') + '<b></b>'
 
   const victory = byId('victory')
   const quality = byId('quality')
   const menu = byId('settings'), preset = byId('preset'), sensitivity = byId('sensitivity')
   const stats = byId('stats'), fps = byId('showFps'), position = byId('position')
+  for (const toggle of [fps,position]) {
+    const key = 'bullet.'+toggle.id
+    try {
+      const saved = localStorage.getItem(key)
+      if (saved !== null) toggle.checked = saved === '1'
+    } catch {}
+    toggle.addEventListener('change',()=>{
+      try { localStorage.setItem(key,toggle.checked ? '1' : '0') } catch {}
+    })
+  }
   preset.innerHTML = quality.innerHTML
   preset.onchange = () => {
     quality.value = preset.value
@@ -224,6 +234,8 @@ export function bindControls(canvas,restart) {
       const pressed = String(zoom > .6)
       if (scope.getAttribute('aria-pressed') !== pressed) scope.setAttribute('aria-pressed',pressed)
       for (let i=0; i<5; i++) ammo.children[i].classList.toggle('spent',i >= view[10])
+      const count = ammo.lastElementChild
+      if (count.textContent !== String(view[10])) count.textContent = view[10]
       if (remaining.lastChild.textContent !== String(view[11])) remaining.lastChild.textContent = view[11]
       reload.classList.toggle('busy',view[14] > 0)
       ammo.classList.toggle('busy',view[14] > 0)

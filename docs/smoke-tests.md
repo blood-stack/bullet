@@ -6,7 +6,7 @@ Open the game in Google Chrome with acceleration enabled. Check the opening, pla
 |---|---|
 | Run the preview check described in the README. | The game declares an absolute image URL and the public PNG matches the tracked artwork. |
 | Zoom, move and fire before touching the speaker. Press Escape, enable Sound, resume, zoom and fire again. Mute and reload. | Wind starts only after enabling sound. Zoom adds no hiss. A lethal shot has one heavy impact. Muting stops all sounds. Reload starts muted. |
-| Press Escape mid-shot or tap pause. Try movement and reload. Toggle both debug options and resume. | The camera freezes and the pointer releases. The shot continues on resume. FPS, resolution and XYZ appear. |
+| Press Escape mid-shot or tap pause. Try movement and reload. Confirm the FPS and resolution readout is already visible, then toggle camera coordinates and resume. | The camera freezes and the pointer releases. The shot continues on resume. The FPS, resolution and dark-red debug readout appears without opening Settings first. XYZ appears when enabled. |
 | Start with fresh storage, check the 150% default, then set sensitivity to 50% and volume to zero. Enable sound, resume, then reload. | A 100-pixel swipe or mouse movement turns 1.4 degrees unscoped. Wind and shots stay silent. Both slider values survive reload. |
 | Open a fresh page without input. | A spinning brass projectile passes through drifting embers. A slow-motion hit fills the frame, followed by the rifle and an ejected casing. The first regular target appears in the reticle with five rounds and five creatures. |
 | Click during the opening and repeat on a fresh page with a movement key. | The camera yields immediately to the interaction. A click can fire the first assisted shot. |

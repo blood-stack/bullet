@@ -17,10 +17,15 @@ canvas { cursor: none; outline: 0 }
 #ammo, #remaining {
   position: absolute;
   top: max(22px,env(safe-area-inset-top));
-  height: 28px;
+  height: 30px;
   display: flex;
   align-items: center;
   gap: 5px;
+  padding: 0 9px;
+  border: 1px solid #ff3a2438;
+  border-radius: 3px;
+  background: linear-gradient(#1b0808e6,#0a0303eb);
+  box-shadow: inset 0 0 18px #ff2a0014, 0 2px 10px #0009;
   filter: drop-shadow(0 1px 3px #000);
   z-index: 2;
 }
@@ -29,12 +34,25 @@ canvas { cursor: none; outline: 0 }
   width: 6px;
   height: 21px;
   background: currentColor;
-  color: var(--bone);
+  color: #ff3d2a;
+  filter: drop-shadow(0 0 4px #ff2f00b8);
   clip-path: polygon(50% 0,86% 21%,86% 35%,100% 39%,100% 84%,0 84%,0 39%,14% 35%,14% 21%,50% 0,50% 91%,100% 91%,100% 100%,0 100%,0 91%,50% 91%);
 }
-#ammo .spent { color: #e88b6b46 }
+#ammo .spent { color: #4a1512; filter: none }
+#ammo b {
+  margin-left: 2px;
+  transform: skew(11deg);
+  font: 800 18px/1 ui-monospace,SFMono-Regular,monospace;
+  color: var(--hot);
+  text-shadow: 0 0 10px #ff2a0099, 0 1px 2px #000;
+}
 #remaining { right: calc(var(--right) + 48px); font: 20px/1 system-ui }
-#remaining svg { color: var(--hot); width: 26px; stroke-width: 2.3 }
+#remaining svg { color: var(--hot); width: 26px; stroke-width: 2.3; filter: drop-shadow(0 0 5px #ff2f0099) }
+#remaining b {
+  color: #ffc9b8;
+  font-weight: 800;
+  text-shadow: 0 1px 2px #000;
+}
 svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 #reticle, #scopeView {
   position: absolute;
@@ -119,20 +137,25 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   height: 48px;
   right: calc(var(--right) - 10px);
   cursor: pointer;
-  color: var(--bone);
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  color: #ffb59f;
+  background: linear-gradient(#1c0808d9,#0b0303e6);
+  border: 1px solid #ff3a2440;
+  border-radius: 4px;
+  box-shadow: inset 0 0 14px #ff2a0014, 0 2px 10px #0008;
   filter: drop-shadow(0 1px 3px #000);
 }
 #sound[hidden], #sound[aria-pressed=false] path:last-child, #sound[aria-pressed=true] path:nth-child(2) { display: none }
-#sound:hover, #sound:focus-visible { background: #14080899 }
+#sound:hover, #sound:focus-visible { background: #2b0a0ad9; color: #ffd0c2 }
 #graphics {
   right: calc(var(--right) + 110px);
   display: none;
   height: 48px;
   align-items: center;
-  color: var(--bone);
+  color: #ffb59f;
+  border: 1px solid #ff3a2440;
+  border-radius: 4px;
+  background: linear-gradient(#1c0808d9,#0b0303e6);
+  box-shadow: inset 0 0 14px #ff2a0014, 0 2px 10px #0008;
   filter: drop-shadow(0 1px 3px #000);
 }
 .play #graphics { display: flex }
@@ -154,72 +177,98 @@ button:active, #scope[aria-pressed=true] { background: #a8190ca6; border-color: 
   letter-spacing: .07em;
   text-transform: uppercase;
   padding: 0 20px 0 30px;
-  height: 48px;
+  height: 46px;
   border: none;
+  border-radius: 3px;
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
-#quality:hover, #quality:focus-visible { background: #14080899; color: #fff1d0 }
-#quality:focus-visible { outline: 1px solid var(--bone) }
-#quality option { background: #1e0d0b; color: #ffe6c2 }
+#quality:hover, #quality:focus-visible { background: #2b0a0ad9; color: #ffd0c2 }
+#quality:focus-visible { outline: 1px solid var(--hot) }
+#quality option { background: #1a0505; color: #ffd9c9 }
 
 #pause {
   left: calc(var(--left) - 12px);
   top: calc(max(22px,env(safe-area-inset-top)) - 10px);
   width: 48px;
   height: 48px;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  color: var(--bone);
+  border: 1px solid #ff3a2440;
+  border-radius: 4px;
+  background: linear-gradient(#1c0808d9,#0b0303e6);
+  box-shadow: inset 0 0 14px #ff2a0014, 0 2px 10px #0008;
+  color: #ffb59f;
   filter: drop-shadow(0 1px 3px #000);
   cursor: pointer;
 }
+#pause:hover, #pause:focus-visible { background: #2b0a0ad9; color: #ffd0c2 }
 #stats {
   position: fixed;
-  top: calc(max(22px,env(safe-area-inset-top)) + 42px);
+  top: calc(max(22px,env(safe-area-inset-top)) + 46px);
   left: var(--left);
   white-space: pre;
-  font: bold 13px/1.5 monospace;
-  text-shadow: 0 1px 3px black;
+  padding: 5px 9px;
+  font: bold 13px/1.5 ui-monospace,SFMono-Regular,monospace;
+  letter-spacing: .03em;
+  color: #ffb199;
+  background: #0b0202e6;
+  border: 1px solid #ff3a2440;
+  border-left: 2px solid var(--hot);
+  border-radius: 2px;
+  box-shadow: 0 2px 10px #0008, inset 0 0 14px #ff2a0010;
+  text-shadow: 0 1px 2px #000;
   pointer-events: none;
 }
+#stats:empty { display: none }
 #settings {
   width: min(360px,78vw);
   max-height: 78dvh;
   padding: 20px;
-  background: #190e0bf7;
-  color: var(--bone);
-  border: 1px solid #f4b79260;
+  background: linear-gradient(#0d0303fb,#070101fb);
+  color: #ffd9c9;
+  border: 1px solid #ff3a2466;
   border-top: 3px solid var(--hot);
-  box-shadow: 0 16px 60px #000a;
+  border-radius: 2px;
+  box-shadow: 0 16px 60px #000c, 0 0 44px #7a0a0038, inset 0 0 44px #ff1a0008;
   font: 500 15px system-ui;
-  accent-color: var(--hot);
+  accent-color: #ff2a14;
   touch-action: pan-y;
 }
-#settings::backdrop { background: #09030299 }
+#settings::backdrop { background: radial-gradient(#1a0202e0,#040000f5) }
 #settings h1, #settings h2, #resume { text-transform: uppercase; letter-spacing: .1em }
-#settings h1 { font-size: 23px; margin: 0 0 10px }
-#settings h2 { font-size: 12px; margin: 18px 0 6px; color: #ff9076 }
-#settings label { display: flex; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #f4b79224 }
+#settings h1 { font-size: 23px; margin: 0 0 10px; color: #fff3ec; outline: none; text-shadow: 0 0 18px #ff210066, 0 2px 3px #000 }
+#settings h2 { font-size: 12px; margin: 18px 0 6px; color: #ff5a3c; text-shadow: 0 0 10px #ff210044 }
+#settings label { display: flex; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid #ff3a2424 }
 #settings input, #preset { margin: 0 0 0 auto; cursor: pointer }
-#settings input[type=checkbox] { width: 21px; height: 21px }
+#settings input[type=checkbox] {
+  width: 21px;
+  height: 21px;
+  appearance: none;
+  border: 1px solid #ff3a2466;
+  border-radius: 2px;
+  background: #1a0606;
+  box-shadow: inset 0 0 8px #000a;
+}
+#settings input[type=checkbox]:checked { background: var(--hot); border-color: #ff6a50; box-shadow: 0 0 10px #ff2a0088 }
+#settings input[type=checkbox]:focus-visible { outline: 1px solid var(--hot); outline-offset: 2px }
 #settings input[type=range] { width: 42%; min-width: 0 }
-#settings output { text-align: right; min-width: 4ch; font-variant-numeric: tabular-nums }
-#preset { color: inherit; background: #301a13; padding: 6px; font: inherit; border: 1px solid #f4b79260 }
+#settings output { text-align: right; min-width: 4ch; color: #ff9d85; font-variant-numeric: tabular-nums }
+#preset { color: inherit; background: #1b0505; padding: 6px; font: inherit; border: 1px solid #ff3a2459; border-radius: 2px }
+#preset option { background: #1a0505; color: #ffd9c9 }
 #resume, #restart {
   position: static;
   width: 100%;
   height: 46px;
   border-radius: 2px;
   margin-top: 16px;
-  background: #a22216;
+  background: #c3180b;
+  border: 1px solid #ff5a3c66;
+  box-shadow: 0 0 22px #ff210040, inset 0 0 18px #ff210018;
   font: bold 14px system-ui;
   color: white;
   cursor: pointer;
 }
-#resume:hover, #restart:hover { background: #c82b1c }
+#resume:hover, #restart:hover { background: #e2240f; box-shadow: 0 0 30px #ff210070 }
 @media (max-width: 380px) {
   #ammo { gap: 2px; left: 50px }
   #pause { left: 2px }
