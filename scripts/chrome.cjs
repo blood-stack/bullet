@@ -1,0 +1,177 @@
+// Optional QA tooling. Load Playwright from NODE_PATH without adding dependencies to the game.
+const {chromium} = require('playwright-core')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const url = new URL(process.argv[2])
+assert.ok(['127.0.0.1','localhost','bloodstack.dev'].includes(url.hostname))
+url.searchParams.set('bench','')
+const out = 'captures/'
+fs.mkdirSync(out,{recursive:true})
+const problems = []
+
+async function open(browser,options) {
+  const page = await browser.newPage(options)
+  page.on('pageerror',error=>problems.push(error.message))
+  page.on('response',response=>{ if (response.status()>=400) problems.push(response.url()) })
+  page.on('console',msg=>{ if (msg.type()==='error') problems.push(msg.text()) })
+  await page.bringToFront()
+  await page.goto(url.href)
+  await page.waitForFunction(()=>window.bullet?.ready || !document.querySelector('#error').hidden,null,{timeout:15000})
+  assert.deepEqual(problems,[])
+  return page
+}
+
+async function shot(page,name) {
+  await page.screenshot({path:out+name+'.png',scale:'css'})
+}
+
+async function desktop(page) {
+  await page.waitForFunction(()=>bullet.handoff!==undefined)
+  const timing = await page.evaluate(()=>({cold:bullet.cold,impact:bullet.impact,handoff:bullet.handoff}))
+  console.log(JSON.stringify(timing))
+  assert.ok(timing.impact>0 && timing.impact<=1200 && timing.handoff<=2000)
+  for (const [name,ticks] of [['opening',12],['impact',43],['bolt',93],['roaming',133]]) {
+    await page.evaluate(t=>bullet.seek(t),ticks)
+    await page.waitForTimeout(220)
+    await shot(page,name)
+  }
+  await page.evaluate(()=>{bullet.reset();bullet.paused=false})
+  await page.waitForFunction(()=>bullet.view[7]===0 && bullet.view[13]===0)
+  const x = await page.evaluate(()=>bullet.view[0])
+  await page.keyboard.down('d')
+  await page.waitForFunction(x=>bullet.view[0]>x+.15,x)
+  await page.keyboard.up('d')
+  await page.mouse.move(900,510)
+  await page.mouse.down({button:'right'})
+  await page.waitForFunction(()=>bullet.view[12]>.9)
+  await shot(page,'scoped')
+  await page.mouse.up({button:'right'})
+  await page.waitForFunction(()=>bullet.view[12]===0)
+  await page.mouse.click(900,510)
+  await page.waitForFunction(()=>bullet.view[7]===2 && bullet.view[28]>=0)
+  assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[7,4,1])
+  await shot(page,'lethal')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>!document.pointerLockElement && bullet.view[7]===0)
+  await page.waitForFunction(()=>bullet.view[13]===0)
+  await page.keyboard.press('r')
+  await page.waitForFunction(()=>bullet.view[14]>0)
+  await page.waitForFunction(()=>bullet.view[10]===5)
+  await page.evaluate(()=>{document.querySelector('canvas').requestPointerLock=undefined})
+  const look = await page.evaluate(()=>bullet.view[3])
+  await page.mouse.down()
+  await page.mouse.move(1170,540,{steps:6})
+  await page.mouse.up()
+  await page.waitForFunction(x=>bullet.view[3]>x+.1,look)
+  assert.equal(await page.evaluate(()=>bullet.view[10]),5)
+  console.log('PASS desktop · lethal camera, scope, movement, reload, skip, drag fallback')
+}
+
+async function mobile(browser) {
+  const page = await open(browser,{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true})
+  const cdp = await page.context().newCDPSession(page)
+  const dispatch = (type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+  for(const [width,height] of [[360,800],[390,844],[430,932],[844,390]]) {
+    await page.setViewportSize({width,height})
+    await page.evaluate(()=>bullet.reset())
+    await page.touchscreen.tap(width*.5,height*.38)
+    await page.waitForFunction(()=>bullet.view[7]===0)
+    await page.waitForTimeout(230)
+    const points={}
+    for (const [id,selector] of ['stick','scope','fire','reload'].entries()) {
+      const b = await page.locator('#'+selector).boundingBox()
+      assert.ok(b && b.width>=48 && b.height>=48 && b.x>=0 && b.y>=0 &&
+        b.x+b.width<=width+1 && b.y+b.height<=height+1,selector+JSON.stringify(b))
+      points[selector] = {id:id+1,x:b.x+b.width/2,y:b.y+b.height/2}
+    }
+    await shot(page,'phone-'+width)
+    await page.locator('#scope').tap()
+    await page.waitForFunction(()=>bullet.view[12]>.9)
+    if (width===390) await shot(page,'phone-scoped')
+    const stick = {...points.stick,x:points.stick.x+27}
+    const finger = {id:6,x:width*.45,y:height*.45}
+    await dispatch('touchStart',stick)
+    await dispatch('touchStart',stick,finger)
+    await page.waitForFunction(()=>bullet.view[0]>.05)
+    const aim = await page.evaluate(()=>bullet.view[4])
+    finger.y -= 95
+    await dispatch('touchMove',stick,finger)
+    await page.waitForFunction(y=>bullet.view[4]>y+.008,aim)
+    await dispatch('touchStart',stick,finger,points.fire)
+    await page.waitForFunction(()=>bullet.view[10]===4)
+    await dispatch('touchEnd')
+    await page.waitForFunction(()=>!document.querySelector('#stick i').style.transform)
+    assert.equal(await page.evaluate(()=>scrollX+scrollY),0)
+    console.log('PASS',width,height,'simultaneous scoped aim, move, fire')
+  }
+  await page.close()
+}
+
+async function benchmark(page,run) {
+  await page.bringToFront()
+  const frames = await page.evaluate(async()=>{
+    const m=bullet
+    m.reset()
+    m.frames=[]
+    let last=-1
+    let start
+    m.record=true
+    m.control=(input,now)=>{
+      start??=now
+      const elapsed=now-start
+      const cycle=Math.floor(elapsed/5000)
+      if (cycle!==last) {
+        if (last>=0) m.reset(true)
+        last=cycle
+      }
+      const t=elapsed%5000
+      input[0]=t>3500 ? .55 : 0
+      input[5]=t>2000 && t<2450 ? 1 : 0
+      input[4]=t>=2450 && t<2750 && m.view[7]===0 && m.view[10]===5 ? 1 : 0
+    }
+    await new Promise(resolve=>{
+      const check=now=>start!==undefined && now-start>=60000 ? resolve() : requestAnimationFrame(check)
+      requestAnimationFrame(check)
+    })
+    m.control=null
+    m.record=false
+    return m.frames
+  })
+  const times = frames.map(f=>f[1]).sort((a,b)=>a-b)
+  const quantile = p=>times[Math.ceil(times.length*p)-1]
+  const result = {run,frames:frames.length,hz:+(frames.length/60).toFixed(2),p50:quantile(.5),p95:quantile(.95),
+    p99:quantile(.99),max:times.at(-1),levels:[...new Set(frames.map(f=>f.slice(4,7).join('x')))],
+    kills:frames.filter((f,i)=>f[7]===2 && frames[i-1]?.[7]!==2).length}
+  console.log(JSON.stringify(result))
+  fs.writeFileSync(out+'run-'+run+'.json',JSON.stringify({result,frames}))
+  assert.ok(result.kills>=10)
+}
+
+;(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:process.argv.includes('--headless'),
+    args:['--enable-gpu','--disable-dev-shm-usage']})
+  try {
+    const page=await open(browser,{viewport:{width:1920,height:1080}})
+    page.setDefaultTimeout(6000)
+    const device = await page.evaluate(()=>{
+      const gl=document.querySelector('canvas').getContext('webgl2')
+      return {renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL),
+        agent:navigator.userAgent,visibility:document.visibilityState}
+    })
+    console.log(JSON.stringify(device))
+    if(process.argv.includes('--measure')) {
+      fs.writeFileSync(out+'device.json',JSON.stringify(device))
+      for(let i=1;i<=3;i++) {
+        console.error('⏱ 60 s foreground sample',i)
+        await benchmark(page,i)
+      }
+    } else {
+      await desktop(page)
+      await page.close()
+      await mobile(browser)
+    }
+    assert.deepEqual(problems,[])
+  } finally {
+    await browser.close()
+  }
+})()

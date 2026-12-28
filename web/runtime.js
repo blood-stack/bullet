@@ -35,3 +35,33 @@ export async function owner(bytes) {
     }
   }
 }
+
+export function scheduler() {
+  let last, rest = 0
+  return now => {
+    const us = Math.round(now*1000)
+    const elapsed = Math.max(0,us-(last ?? us))
+    last = us
+    rest += Math.min(elapsed,100000)*60
+    const ticks = Math.floor(rest/1000000)
+    rest %= 1000000
+    return {ticks,alpha:rest/1000000,ms:elapsed/1000}
+  }
+}
+
+export function qualityControl() {
+  let level = 0, good = 0, bad = 0, mean = 16.67
+  return ms => {
+    mean += (Math.min(ms,50)-mean)*0.1
+    good = mean < 17.4 ? good+ms : 0
+    bad = mean > 18.5 ? bad+ms : 0
+    if (bad >= 1200) { level = Math.min(4,level+1); bad = 0 }
+    if (good >= 6500) { level = Math.max(0,level-1); good = 0 }
+    return level
+  }
+}
+
+export function bufferSize(w,h,dpr,level) {
+  const ratio = Math.min(dpr,2,Math.sqrt(2350000/(w*h))) * [1,1,0.86,0.74,0.62][level]
+  return [Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio))]
+}

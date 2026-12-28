@@ -1,0 +1,62 @@
+namespace bulletcore
+
+priv fn ease(t: f32) -> f32 {
+    let x = bounded(t,0.0,1.0)
+    x*x*(3.0-2.0*x)
+}
+
+priv fn chase(g: Game, mut v: View) {
+    let elapsed = v.time-0.52
+    let u = bounded(v.time/0.52,0.0,1.0)
+    // Decelerate the actual flight hard enough to hold the last metre in frame.
+    let t = g.flight*(1.0-0.976*(1.0-u)*(1.0-u))
+    let tip = trajectory(g.frame.eye,g.launch,t)
+    let dir = g.launch.sub(math.Vec3.Y.scale(9.81*t)).normalize_or_zero()
+    let side = dir.cross(math.Vec3.Y).normalize_or_zero()
+    let up = side.cross(dir)
+    v.direction = dir
+    v.bullet = tip.sub(dir.scale(0.18))
+    v.impact = if elapsed >= 0.0 { elapsed } else { -1.0 }
+    v.scope = 0.0
+    let orbit = ease((v.time-0.33)/0.235)
+    let zoom = ease((elapsed+0.01)/0.24)
+    let follow = v.bullet.add(side.scale(0.84-0.18*u)).sub(dir.scale(0.41-0.3*u)).add(up.scale(0.13-0.28*u))
+    let angle = 0.69-0.45*elapsed
+    let radius = 3.85-0.72*zoom
+    let close = v.hit.add(side.scale(std.f32.sin(angle)*radius))
+        .sub(dir.scale(std.f32.cos(angle)*radius)).add(up.scale(0.32*zoom-0.24))
+    v.eye = follow.lerp(close,orbit)
+    let focus = v.hit.add(dir.scale(0.38)).add(up.scale(if v.head { 0.12 } else { 0.28 }))
+    v.look = v.bullet.add(dir.scale(0.035)).lerp(focus,ease((v.time-0.405)/0.11))
+    v.fov = 38.0+4.0*orbit-15.0*zoom
+}
+
+pub fn sample(g: Game, alpha: f32) -> View {
+    let v = g.frame
+    let old = g.previous
+    let a = bounded(alpha,0.0,1.0)
+    if old.phase == v.phase {
+        v.time = old.time+(v.time-old.time)*a
+        v.clock = old.clock+(v.clock-old.clock)*a
+        v.eye = old.eye.lerp(v.eye,a)
+        v.look = old.look.lerp(v.look,a)
+        v.walk = old.walk+(v.walk-old.walk)*a
+        for i in 0u64..8u64 {
+            let p = old.actors[i]
+            let q = v.actors[i]
+            q.x = p.x+(q.x-p.x)*a
+            q.z = p.z+(q.z-p.z)*a
+            q.stride = p.stride+(q.stride-p.stride)*a
+            v.actors[i] = q
+        }
+    }
+    if v.phase == 1 || v.phase == 2 { chase(g,mut v) }
+    if v.phase == 3 {
+        let lift = ease(v.time/0.86)
+        v.scope = 0.0
+        v.fov = 32.0+17.0*lift
+        v.eye = v.eye.add(math.Vec3.new(0.0,4.0*lift,3.0*lift))
+        v.look = v.hit.lerp(math.Vec3.new(0.0,28.0,-96.0),lift)
+    }
+    v
+}

@@ -5,7 +5,31 @@ test "version and packed layout" {
     assert stride() == 36
     assert std.mem.size_of<bulletcore.Game>() <= 8192
     assert std.mem.size_of<bulletcore.Input>() == 32
-    assert SCENE + GROUPS * 16 <= STATE
+    assert SCENE + GROUPS * 16 <= BOUNDS
+    assert BOUNDS.to_u64() + GROUPS.to_u64()*std.mem.size_of<Bounds>() <= STATE.to_u64()
     assert INSTANCES + LIMIT * 64 <= VERTICES
     assert capacity() >= INDICES + 900000 * 4
+}
+
+test "frustum rejects rear and side bounds without clipping objects crossing the near plane" {
+    let camera = frustum(bulletcore.View {})
+    let s = Bounds { center: math.Vec3.ZERO, radius: 1.0 }
+    let t: [f32;16] = [1.0,0.0,0.0,0.0, 0.0,1.0,0.0,0.0, 0.0,0.0,1.0,0.0, 0.0,0.0,-20.0,1.0]
+    assert visible(camera,s,t)
+    t[12] = 15.0
+    assert !visible(camera,s,t)
+    t[12] = 0.0
+    t[14] = 10.0
+    assert !visible(camera,s,t)
+    t[14] = 0.25
+    assert visible(camera,s,t)
+}
+
+test "rain streaks fall and shrink with distance in the active frustum" {
+    let v = bulletcore.View {}
+    let a = rain(v,frustum(v),5)
+    v.clock = 0.001
+    let b = rain(v,frustum(v),5)
+    assert a[13] > b[13]
+    assert a[14] < 0.0 && a[14] > -40.0
 }

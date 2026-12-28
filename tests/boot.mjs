@@ -1,0 +1,36 @@
+import {readFileSync, readdirSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {audio} from '../web/audio.js'
+
+test('silent until input, then one report and one impact per shot',()=>{
+  const view = new Float32Array(32)
+  view[28] = -1
+  const events = []
+  const play = audio((...args)=>events.push(args))
+  play(view)
+  assert.equal(events.length,0)
+  view[29] = 1
+  play(view)
+  play(view)
+  view[28] = 0.05
+  play(view)
+  play(view)
+  assert.equal(events.length,2)
+})
+
+test('entry, modules and Wasm fit the compressed budget and resolve from subpaths',()=>{
+  const html = readFileSync('web/index.html','utf8')
+  assert.match(html,/src="\.\/main.js"/)
+  assert.match(html,/href="\.\/bullet.wasm"/)
+  assert.doesNotMatch(html,/(src|href)="\//)
+  let bytes=0
+  for(const name of readdirSync('web')) {
+    const src=readFileSync('web/'+name)
+    bytes+=gzipSync(src).length
+    if(name.endsWith('.js')) assert.doesNotMatch(String(src),/(from|fetch\()\s*['"]\//)
+  }
+  assert.ok(bytes<=1000000)
+  console.log(JSON.stringify({gzip:bytes}))
+})

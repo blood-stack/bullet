@@ -2,6 +2,7 @@ namespace bulletnative
 
 priv const SCENE: u32 = 512
 priv const GROUPS: u32 = 33
+priv const BOUNDS: u32 = 1056
 priv const STATE: u32 = 2048
 priv const INSTANCES: u32 = STATE + 8192
 priv const LIMIT: u32 = 4096
@@ -30,8 +31,10 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
         let scene = ptr<u32>(base, SCENE)
         for group in 0i32..GROUPS.to_i32() {
             let first = m.indices.len()
+            let start = m.vertices.len()
             if group < 32 { bulletcore.geometry(mut m, group) }
             else { bulletcore.part(mut m,0,0.0,0.0,0.0, 0.004,0.65,0.004,0.0,0.0,0.16,0x9adfff,12) }
+            ptr<Bounds>(base,BOUNDS).write_at(group.to_u64(),bounds(m,start))
             scene.write_at(group.to_u64()*4,first.to_u32())
             scene.write_at(group.to_u64()*4+1,(m.indices.len()-first).to_u32())
         }
@@ -74,14 +77,24 @@ priv fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe }
             actors.write_at(i,[a.x,a.z,a.yaw,a.stride,if a.alive { 1.0 } else { 0.0 }])
         }
         let scene = ptr<u32>(base,SCENE)
+        let f = frustum(v)
         let matrices = ptr<[f32;16]>(base,INSTANCES)
         let n = 0u64
-        for group in 0i32..32i32 {
+        for group in 0i32..GROUPS.to_i32() {
             let first = n
             let row = group.to_u64()*4
-            if scene.read_at(row+1) > 0 {
+            if group == 32 {
+                let drops = match quality { 0 => 940, 1 => 620, 2 => 400, _ => 200 }
+                assert n+drops.to_u64() <= LIMIT.to_u64()
+                for i in 0i32..drops {
+                    matrices.write_at(n,rain(v,f,i))
+                    n += 1
+                }
+            } else if scene.read_at(row+1) > 0 {
+                let b = ptr<Bounds>(base,BOUNDS).read_at(group.to_u64())
                 for i in 0i32..bulletcore.count(group,v) {
                     let t = bulletcore.transform(group,i,v)
+                    if group < 28 && !visible(f,b,t) { continue }
                     assert n < LIMIT.to_u64()
                     matrices.write_at(n,t)
                     n += 1
