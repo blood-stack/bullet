@@ -6,7 +6,7 @@ Eight infected are closing in. Your rifle holds five rounds, and every shot draw
 
 ![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)
 
-**Before you play** — Expect stylized gore and a brief flash. The live demo can start playing sound on your first click, tap or keypress. Click, tap or use a movement key to skip the opening.
+**Before you play** — Expect stylized gore and a brief flash. The game starts muted. Enable sound with the speaker or in Settings. Click, tap or use a movement key to skip the opening.
 
 **How the replay works** — Blood [traces the bullet](bulletcore/ballistics.blood) in 1/60-second steps, accounting for gravity and moving targets. On a lethal hit, the [replay camera](bulletcore/camera.blood) follows that same trajectory all the way to impact. Click or tap to get straight back to the rooftop.
 
@@ -35,7 +35,7 @@ The server builds the module and serves only `web/` on a free port. With Tailsca
 
 ## Usage
 
-**Live demo and local build differ.** In the [demo](https://bloodstack.dev/bullet/), Escape leaves the scope and releases the pointer. The local build adds the pause menu and Settings described below. It starts muted on every page load.
+Press Escape or tap pause to open Settings in the [live game](https://bloodstack.dev/bullet/).
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
@@ -49,11 +49,11 @@ Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower f
 | Scope | Right-click to toggle zoom | Tap the sight to toggle |
 | Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
-| Pause and open Settings (local) | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
-| Sound (local) | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
+| Pause and open Settings | Escape releases the pointer and pauses. Press Escape again or choose Resume. | Tap pause at the top left, then Resume. |
+| Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
 | Graphics | Press Q to cycle, or choose a preset in Settings | Tap the upper-right selector |
 
-The local build saves volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
+The game saves volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
 
 **Auto** adjusts to measured frame times. Low, Medium, High and Epic stay fixed. The browser remembers your selection when storage is available. Use Auto again if a manual setting is slow. High and Epic project long shadows from the scenery and walkers. At 1080p and 1× display scale, Epic renders at 2400 × 1350 before display. Its buffer tops out at 8.29 megapixels, enough for native 3840 × 2160. All levels keep the high-detail victim for close-ups and preserve the same aiming and shot simulation.
 
