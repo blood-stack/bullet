@@ -15,7 +15,7 @@ const frame = (n,input=[]) => {
 assert.equal(frame(0)[7],1,'opening shot')
 assert.ok(frame(42)[28]>=0,'visible impact')
 const ready = frame(78)
-assert.deepEqual([...ready.slice(10,12)],[5,8])
+assert.deepEqual([...ready.slice(10,12)],[5,5])
 assert.equal(ready[7],0,'playable at two seconds')
 const shot = frame(1,[0,0,0,0,1])
 assert.equal(shot[10],4,'trigger consumes a round')

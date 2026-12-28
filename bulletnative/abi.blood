@@ -90,7 +90,7 @@ fn ptr<T>(base: u32, offset: u32) -> std.ffi.MutPtr<T> needs { std.Unsafe } {
         }
         ptr<[f32;32]>(base,96).write(bulletcore.packed(v))
         let actors = ptr<[f32;5]>(base,224)
-        for i in 0u64..8u64 {
+        for i in 0u64..v.actors.len() {
             let a = v.actors[i]
             actors.write_at(i,[a.x,a.z,a.yaw,a.stride,if a.alive { 1.0 } else { 0.0 }])
         }

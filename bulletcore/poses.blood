@@ -34,7 +34,7 @@ pub fn count(group: i32, v: View) -> i32 {
     if v.imported && group == 11 { return if v.quality < 3 { 510 } else { 135 } }
     if group < 24 {
         let n = 0i32
-        for id in 0i32..8i32 { if draws(group,v,id) { n += 1 } }
+        for id in 0i32..v.actors.len().to_i32() { if draws(group,v,id) { n += 1 } }
         return n
     }
     if group < 28 {
@@ -53,7 +53,7 @@ pub fn count(group: i32, v: View) -> i32 {
 priv fn creature_pose(group: i32, index: i32, v: View) -> [f32;16] {
     let id = 0i32
     let n = index
-    while id < 7 {
+    while id < v.actors.len().to_i32()-1 {
         if draws(group,v,id) {
             if n == 0 { break }
             n -= 1

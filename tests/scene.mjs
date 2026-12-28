@@ -20,6 +20,7 @@ test('Blood imports both undead, the scoped rifle, ruins and terrain with bounde
   game.step([0,0,0,0,0,0,0,1],1)
   const frame=game.frame(1,16/9,0)
   const {vertices,scene,indices}=frame
+  assert.equal(frame.actors.length,5*5)
   const faces=g=>scene[g*4+1]/3
   for(const [g,mat] of [[1,17],[2,18],[3,19],[5,20],[6,21],[8,15],[9,16],[16,15],[17,16],[28,22],[29,22]]) {
     assert.ok(faces(g)>=60 && faces(g)<15000,'budget '+g)
@@ -27,10 +28,10 @@ test('Blood imports both undead, the scoped rifle, ruins and terrain with bounde
     for(const index of indices.subarray(scene[g*4],scene[g*4]+faces(g)*3)) assert.ok(index<vertices.length/36)
   }
   assert.ok(faces(8)>faces(16)*2 && faces(9)>faces(17)*2)
-  assert.equal(scene[8*4+3]+scene[9*4+3],8)
+  assert.equal(scene[8*4+3]+scene[9*4+3],5)
   assert.ok(frame.instances.every(Number.isFinite))
   const low=game.frame(1,16/9,4)
-  assert.equal(low.scene[16*4+3]+low.scene[17*4+3],8)
+  assert.equal(low.scene[16*4+3]+low.scene[17*4+3],5)
   assert.ok(low.instances.length<frame.instances.length)
   await assert.rejects(owner(readFileSync('web/bullet.wasm'),data.subarray(0,500)),/mesh|asset|scene/i)
 })

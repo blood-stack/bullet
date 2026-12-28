@@ -42,7 +42,7 @@ export async function owner(bytes,models) {
       if (used > capacity) throw Error('Invalid instance buffer')
       return {vertices:new Uint8Array(b,vertex,nv*36), indices:new Uint32Array(b,index,ni),
         instances:new Float32Array(b,instances,used*16), scene:new Uint32Array(b,scene,groups*4),
-        view:new Float32Array(b,view,32), actors:new Float32Array(b,actors,40)}
+        view:new Float32Array(b,view,32), actors:new Float32Array(b,actors,5*5)}
     }
   }
 }

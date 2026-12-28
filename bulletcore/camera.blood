@@ -41,7 +41,7 @@ pub fn sample(g: Game, alpha: f32) -> View {
         v.eye = old.eye.lerp(v.eye,a)
         v.look = old.look.lerp(v.look,a)
         v.walk = old.walk+(v.walk-old.walk)*a
-        for i in 0u64..8u64 {
+        for i in 0u64..v.actors.len() {
             let p = old.actors[i]
             let q = v.actors[i]
             q.x = p.x+(q.x-p.x)*a

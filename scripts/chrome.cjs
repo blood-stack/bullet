@@ -80,7 +80,7 @@ async function desktop(page) {
   await page.waitForFunction(()=>bullet.view[12]===0)
   await page.mouse.click(900,510)
   await page.waitForFunction(()=>bullet.view[7]===2 && bullet.view[28]>=0)
-  assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[7,4,1])
+  assert.deepEqual(await page.evaluate(()=>[bullet.view[11],bullet.view[10],bullet.view[27]]),[4,4,1])
   await shot(page,'lethal')
   await page.keyboard.press('Escape')
   const menu = page.locator('#settings')
@@ -158,7 +158,7 @@ async function graphics(page) {
     await selector.selectOption(name)
     await page.waitForFunction(level=>bullet.view[31]===level,level)
     const sample=await page.evaluate(()=>[document.querySelector('#game').width,bullet.view[10],bullet.view[11]])
-    assert.deepEqual(sample.slice(1),[5,8])
+    assert.deepEqual(sample.slice(1),[5,5])
     widths.push(sample[0])
   }
   assert.ok(widths.every((v,i)=>!i||v>widths[i-1]))

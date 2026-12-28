@@ -28,7 +28,7 @@ test "opening flies, strikes, cycles, hands over and interpolates" {
     assert sample(g, 1.0).bolt > 0.0
     ticks(mut g, 37)
     let play = sample(g, 1.0)
-    assert play.bolt == 0.0 && play.alive == 8 && play.ammo == 5
+    assert play.bolt == 0.0 && play.alive == 5 && play.ammo == 5
     advance(mut g, Input { fire: 1.0 })
     assert sample(g, 1.0).phase == 2
 }
@@ -38,7 +38,7 @@ test "lethal shots freeze play, retain victim, support skip and block double fir
     advance(mut g, Input { fire: 1.0 })
     let v = sample(g, 1.0)
     assert v.head && v.phase == 2 && v.victim == 0
-    assert v.alive == 7 && v.ammo == 4 && !v.actors[0].alive
+    assert v.alive == 4 && v.ammo == 4 && !v.actors[0].alive
     ticks(mut g, 20)
     let later = sample(g, 1.0)
     assert later.clock == v.clock && later.actors[1].x == v.actors[1].x
@@ -85,7 +85,7 @@ test "rooftop limits, zoom, automatic cycling and empty magazine" {
 
 test "sweeps stop at cover and choose first moving contact" {
     let g = ready()
-    for i in 0u64..8u64 { g.frame.actors[i].alive = false }
+    for i in 0u64..5u64 { g.frame.actors[i].alive = false }
     g.frame.actors[0] = Actor { x: -25.0, z: -95.0 }
     let aim = math.Vec3.new(-25.0, -4.0, -95.0).normalize_or_zero()
     assert acquire(g.frame, aim) == -1
@@ -98,16 +98,16 @@ test "sweeps stop at cover and choose first moving contact" {
     assert shot.point.z > -83.4 && shot.point.z < -83.3
 }
 
-test "last kill holds a short finish then resets all eight" {
+test "last kill holds a short finish then resets all five" {
     let g = ready()
     g.frame.alive = 1
-    for i in 1u64..8u64 { g.frame.actors[i].alive = false }
+    for i in 1u64..5u64 { g.frame.actors[i].alive = false }
     advance(mut g, Input { fire: 1.0 })
     ticks(mut g, 72)
     assert sample(g, 1.0).phase == 3
     ticks(mut g, 75)
     let v = sample(g, 1.0)
-    assert v.phase == 0 && v.alive == 8 && v.ammo == 5
+    assert v.phase == 0 && v.alive == 5 && v.ammo == 5
 }
 
 test "opening rifle return yields immediately to a trigger press" {
@@ -130,24 +130,23 @@ test "parapet occludes low shots and end positions keep heads visible" {
     }
 }
 
-test "all eight lethal shots finish on the skyline and restart without intro" {
+test "all five lethal shots finish on the skyline and restart without intro" {
     let g = ready()
-    for n in 0i32..8i32 {
-        if n == 5 { ticks(mut g,95) }
+    for n in 0i32..5i32 {
         let a = g.frame.actors[n.to_u64()]
         let target = center(a,true).sub(g.frame.eye)
         let yaw = std.f32.atan2(target.x,-target.z)-g.yaw
         let pitch = std.f32.atan2(target.y,std.f32.sqrt(target.x*target.x+target.z*target.z))-g.pitch
         advance(mut g,Input { yaw, pitch, fire: 1.0 })
         let v = sample(g,1.0)
-        assert v.phase == 2 && v.victim == n && v.alive == 7-n
+        assert v.phase == 2 && v.victim == n && v.alive == 4-n
         ticks(mut g,72)
-        if n < 7 { ticks(mut g,46) }
+        if n < 4 { ticks(mut g,46) }
     }
     ticks(mut g,43)
     let finish = sample(g,1.0)
     assert finish.phase == 3 && finish.eye.y > 10.0 && finish.look.y > finish.eye.y
     ticks(mut g,12)
     let fresh = sample(g,1.0)
-    assert fresh.phase == 0 && fresh.ammo == 5 && fresh.alive == 8
+    assert fresh.phase == 0 && fresh.ammo == 5 && fresh.alive == 5
 }

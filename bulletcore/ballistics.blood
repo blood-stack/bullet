@@ -60,7 +60,7 @@ fn acquire(v: View, aim: math.Vec3) -> i32 {
     let ray = aim.scale(220.0)
     let first = obstruction(v.eye,ray)
     let contact = -1i32
-    for i in 0i32..8i32 {
+    for i in 0i32..v.actors.len().to_i32() {
         let a = v.actors[i.to_u64()]
         if !a.alive { continue }
         for head in [true,false] {
@@ -84,7 +84,7 @@ fn trajectory(origin: math.Vec3, launch: math.Vec3, t: f32) -> math.Vec3 {
     origin.add(launch.scale(t)).sub(math.Vec3.Y.scale(4.905*t*t))
 }
 
-fn trace(v: View, launch: math.Vec3, motion: [math.Vec3; 8]) -> Contact {
+fn trace(v: View, launch: math.Vec3, motion: [math.Vec3; 5]) -> Contact {
     let p = v.eye
     for tick in 0i32..33i32 {
         let t = tick.to_f32()/60.0
@@ -92,7 +92,7 @@ fn trace(v: View, launch: math.Vec3, motion: [math.Vec3; 8]) -> Contact {
         let d = next.sub(p)
         let first = obstruction(p,d)
         let hit = Contact {}
-        for i in 0i32..8i32 {
+        for i in 0i32..v.actors.len().to_i32() {
             let j = i.to_u64()
             let a = v.actors[j]
             if !a.alive { continue }

@@ -2,7 +2,7 @@
 
 [Play Bullet in your browser](https://bloodstack.dev/bullet/) · Defend a rooftop and follow each lethal shot in slow motion.
 
-Eight infected are closing in. Your rifle holds five rounds, and every shot draws the survivors closer. Do you reload while the nearest target is still across the valley, or take one more shot and risk an empty magazine?
+Five infected are closing in. Your rifle holds five rounds, and every shot draws the survivors closer. Do you reload while the nearest target is still across the valley, or take one more shot and risk an empty magazine?
 
 ![A scoped rifle overlooks eight infected in a scorched valley under a red eclipse](assets/valley.jpg)
 
@@ -39,7 +39,7 @@ Press Escape or tap pause to open Settings in the [live game](https://bloodstack
 
 ![The 8× scope lines up a shot between the glowing eyes of an infected target](assets/scope.jpg)
 
-Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear the valley and the next group arrives after a short camera move. Refreshing the page resets progress.
+Aim at the five infected. A nearby clear head attracts the reticle. Aim lower for a torso hit. Gunfire draws the survivors toward the rooftop. An empty magazine triggers a 1.5-second reload. Clear the valley and the next group arrives after a short camera move. Refreshing the page resets progress.
 
 | Action | Desktop | Touch |
 |---|---|---|
