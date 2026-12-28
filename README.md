@@ -8,7 +8,7 @@ Five infected are closing in. Your rifle never runs dry, and every shot draws th
 
 **Before you play** — Expect stylized gore and a brief flash. The game starts muted. Enable sound with the speaker or in Settings. Click, tap or use a movement key to skip the opening.
 
-**How the shot works** — Each shot starts with a 0.2-second view of the round leaving the muzzle and the spent case tumbling away. Blood [traces the bullet](bulletcore/ballistics.blood) in 1/60-second steps, accounting for gravity and moving targets. A hit on the roof, parapet, masonry cover or ground throws sparks along the rebound without dealing extra damage. On a lethal hit, the [replay camera](bulletcore/camera.blood) follows the round to impact. The launch fits inside the 1.2-second replay. Click or tap to skip it.
+**How the shot works** — Each shot starts with a 0.2-second view of the round leaving the muzzle and the spent case tumbling away. Blood [traces the bullet](bulletcore/ballistics.blood) in 1/60-second steps, accounting for gravity and moving targets. Hits on the roof, parapet, masonry or ground throw sparks along the rebound without dealing extra damage. On a lethal hit, the [replay camera](bulletcore/camera.blood) follows the spinning round and its glowing wake right up to impact. The launch fits inside the 1.2-second replay. Click or tap to skip it.
 
 ![The replay camera tracks a spinning brass projectile across the valley](assets/flight.jpg)
 

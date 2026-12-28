@@ -4,14 +4,23 @@ Show the round clearing the muzzle and a tumbling case on every player shot. Kee
 
 ## Scope and progress
 
-- [x] Read the shot, replay, scene and controls paths. The initial tree was clean at a464cab. No commit or push.
+- [x] Read the shot, replay, scene and controls paths. The initial tree was clean at `a464cab`. Local-only delivery was requested. See the [shared checkout incident](../docs/postmortem/2026-12-28-shot-surfaces.md#shared-checkout-changed-during-verification).
 - [x] Reproduce missing launch and contact frames in the packed scene. Check scoped and unscoped shots, interpolation, skip and reset.
 - [x] Use the existing rifle, brass and projectile meshes. Compose a short launch within the existing shot, then track the lethal flight or return to aim. Keep effects on the simulation clock.
 - [x] Record first solid contact and reflect a bounded burst. Keep hit accounting and lethal audio separate.
 - [x] Rebuild Wasm, run regression checks, inspect Chrome frames and update the smoke checks.
-- [ ] Refine bullet travel with Astra high. Compare the moving projectile and wake at desktop and phone sizes, then repeat the build, suite and preview checks.
+- [x] Refine bullet travel with Astra high. Compare the moving projectile and wake at desktop and phone sizes.
+- [ ] Verify the final build, Chrome flows and frame intervals with the new chase.
 
 The launch spans 0–200 ms, then the scope returns on a miss. Group 33 uses one instanced draw for six muzzle sparks or eight impact streaks on Low. Phase 0 impact lasts 260 ms after first contact. The projectile and weapon share world coordinates during launch. Keep the 34-group Wasm and JS renderer together.
+
+## Flight refinement
+
+At 0.38 seconds the camera swept past the round. The new head and torso regression failed with a signed separation of −0.3897039 m. Orbiting the moving tip until contact kept the projectile ahead of the camera in all 20 chase samples per shot. The lethal impact time remains 0.52 seconds.
+
+The renderer test first failed because `projectWake` was missing. Projection now uses the transformed base and tip of group 24 and clips the wake to the muzzle. The existing composite draws the tapered core, twisting thread and bow wave. Low skips the refraction sample. The copper shader filters fine grooves as the projectile recedes. The camera captures at ticks 21 and 26 cover both sides of the previous failure.
+
+Blood 0.0.25 passed check, lint and 20/20 release tests. The Wasm build and 18/18 Node tests passed. The 30,000-tick digest was `711762760` on both targets. The gzip total was 991,098 of 1,000,000 bytes. All 15 files matched on loopback and Tailscale. The 104,420-byte Wasm had SHA-256 `f26c07e0c1a33abb109f99163a6a55b84b98e5187227d3c27070bd5ed3ff7fee`. See `output/playwright/flight-suite.log`.
 
 ## Verification and review
 
