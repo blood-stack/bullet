@@ -45,12 +45,12 @@ async function desktop(page) {
   await page.waitForFunction(x=>bullet.view[0]>x+.15,x)
   await page.keyboard.up('d')
   await page.mouse.move(900,510)
-  await page.mouse.down({button:'right'})
+  await page.mouse.click(900,510,{button:'right'})
   await page.waitForFunction(()=>bullet.view[12]>.9)
   const scope=await page.locator('#scopeView').boundingBox()
   assert.ok(scope.width>=1900 && scope.height>=1070,'full-width sight picture')
   await shot(page,'scoped')
-  await page.mouse.up({button:'right'})
+  await page.mouse.click(900,510,{button:'right'})
   await page.waitForFunction(()=>bullet.view[12]===0)
   await page.mouse.click(900,510)
   await page.waitForFunction(()=>bullet.view[7]===2 && bullet.view[28]>=0)
@@ -69,7 +69,11 @@ async function desktop(page) {
   await page.mouse.up()
   await page.waitForFunction(x=>bullet.view[3]>x+.1,look)
   assert.equal(await page.evaluate(()=>bullet.view[10]),5)
-  pass('Desktop lethal camera, scope, movement, reload, skip, drag fallback')
+  const beforeHover = await page.evaluate(()=>bullet.view[3])
+  await page.mouse.move(1050,540,{steps:4})
+  await page.waitForFunction(x=>bullet.view[3]<x-.05,beforeHover)
+  assert.equal(await page.evaluate(()=>bullet.view[10]),5)
+  pass('Desktop lethal camera, scope toggle, hover, movement, reload, skip, drag fallback')
 }
 
 async function graphics(page) {

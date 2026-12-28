@@ -47,8 +47,8 @@ Every lethal shot triggers a skippable 1.2-second cinematic using the recorded p
 
 | Input | Action |
 |---|---|
-| Mouse movement | Look and aim |
-| Right mouse held | 8× scope |
+| Mouse movement over the game | Look and aim without clicking |
+| Right-click | Toggle the 8× scope |
 | Left mouse | Fire |
 | WASD | Move |
 | R | Reload |

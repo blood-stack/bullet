@@ -39,10 +39,10 @@ Aim at the eight infected. A nearby clear head attracts the reticle. Aim lower f
 
 | Action | Desktop | Touch |
 |---|---|---|
-| Look | Move the locked mouse or drag if lock is unavailable | Swipe outside the controls, including across the scope |
+| Look | Move the mouse over the game, with or without pointer lock | Swipe outside the controls, including across the scope |
 | Move | WASD | Left stick |
 | Fire | Left click or Space | Bullet button |
-| Scope | Hold the right button | Tap the sight to toggle |
+| Scope | Right-click to toggle zoom | Tap the sight to toggle |
 | Reload | R | Circular arrow |
 | Skip a replay | Click or use a movement key | Tap the view |
 | Release the pointer | Escape | — |

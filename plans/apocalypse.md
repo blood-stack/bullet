@@ -68,3 +68,12 @@ The combined rate was 49.55 callbacks/s. Auto held native resolution for 6,917 o
 - The first phone sequence had one navigation timeout. Four traced reloads then passed, and all touch gestures passed in isolated Chrome sessions at 360 × 800, 390 × 844, 430 × 932 and 844 × 390. The root cause of the isolated timeout is unconfirmed. The live crimson palette check passed for all three frames.
 - The test machine had no attached phone. The portrait and landscape evidence comes from browser emulation. Raw screenshots and timing samples remain under captures/. The art direction is stylized dark red, using the reference for terrain depth, sight framing and lighting.
 - The verification record was registered in the shared incident ledger, applied to its live copy and checked with no unregistered aliases. The source repository has no configured upstream. Commit its plan, sources, compact assets and tests together. The verified static build is already published from Bloodstack.
+
+## Desktop mouse controls
+
+- [x] Test unlocked hover and right-click toggling in Chrome before changing controls.
+- [x] Share the existing scope toggle and limit unlocked hover to the canvas. Check shooting, dragging and touch.
+
+Bloodstack publishes this web directory. Revert both releases together if needed.
+
+**feat: aim on hover and toggle the scope with right-click** — Chrome timed out waiting for zoom after a full click on the old build. The updated game passed the same check, second-click release, hover without firing, drag, lethal shot, graphics and four simulated touch sizes. All 14 tests and the 30,000-tick replay passed.

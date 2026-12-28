@@ -25,7 +25,7 @@ export function bindControls(canvas) {
   })
   const keys = new Set(), fingers = new Map()
   let x = 0, y = 0, yaw = 0, pitch = 0, fire = 0, load = 0, skip = 0
-  let zoom = 0, mouseScope = false, toggleScope = false, drag = null
+  let zoom = 0, scoped = false, drag = null
   const locked = () => document.pointerLockElement === canvas
   function aim(dx,dy) {
     const speed = (.08 - .07 * zoom) * Math.PI / 180
@@ -36,20 +36,18 @@ export function bindControls(canvas) {
   canvas.oncontextmenu = e => e.preventDefault()
   canvas.addEventListener('mousedown', e => {
     skip = 1
-    if (e.button === 2) mouseScope = true
+    if (e.button === 2) scoped = !scoped
     if (e.button !== 0) return
     if (locked()) fire = 1
     else drag = {x:e.clientX,y:e.clientY,moved:false}
   })
   window.addEventListener('mousemove', e => {
-    if (locked()) aim(e.movementX,e.movementY)
-    else if (drag || mouseScope) {
+    if (locked() || drag || e.target === canvas) {
       if (drag && Math.hypot(e.clientX-drag.x,e.clientY-drag.y) > 4) drag.moved = true
       aim(e.movementX,e.movementY)
     }
   })
   window.addEventListener('mouseup', e => {
-    if (e.button === 2) mouseScope = false
     if (e.button !== 0 || !drag) return
     if (!drag.moved) {
       fire = 1
@@ -66,7 +64,7 @@ export function bindControls(canvas) {
       return
     }
     if (e.code === 'Escape') {
-      mouseScope = toggleScope = false
+      scoped = false
       document.exitPointerLock?.()
     }
     if (!['KeyW','KeyA','KeyS','KeyD','KeyR','Space','Escape'].includes(e.code)) return
@@ -112,7 +110,7 @@ export function bindControls(canvas) {
     target.setPointerCapture(e.pointerId)
     fingers.set(e.pointerId,{target,x:e.clientX,y:e.clientY})
     if (target.id === 'fire') fire = 1
-    if (target === scope) toggleScope = !toggleScope
+    if (target === scope) scoped = !scoped
     if (target === reload) load = 1
     move(e)
   })
@@ -122,14 +120,13 @@ export function bindControls(canvas) {
     keys.clear()
     for (const pointerId of fingers.keys()) release({pointerId})
     drag = null
-    mouseScope = false
-    toggleScope = false
+    scoped = false
     yaw = pitch = fire = load = skip = 0
   })
   byId('touch').addEventListener('click',e => {
     if (e.detail || !e.target.closest('button')) return
     skip = 1
-    if (e.target === scope) toggleScope = !toggleScope
+    if (e.target === scope) scoped = !scoped
     else if (e.target === reload) load = 1
     else fire = 1
   })
@@ -137,7 +134,6 @@ export function bindControls(canvas) {
   return {
     get quality() { return quality.value },
     read() {
-      const scoped = mouseScope || toggleScope
       const result = [x+keys.has('KeyD')-keys.has('KeyA'),y+keys.has('KeyW')-keys.has('KeyS'),
         yaw,pitch,fire,+scoped,load,skip]
       yaw = pitch = fire = load = skip = 0
