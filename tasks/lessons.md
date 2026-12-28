@@ -7,3 +7,4 @@
 - Keep HUD clicks after aim-sensitive mouse checks. A simulation reset leaves Chrome’s pointer position intact, changing the next relative movement.
 - Check link previews against the game HTML and fetch the declared image. Repository artwork alone does not cover game links.
 - Assert the kill count at victory. Reaching the dialog eventually can hide extra groups spawning after the intended last kill.
+- Measure aim angles in the benchmark input hook. Rendered view components include projection and interpolation.

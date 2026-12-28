@@ -55,7 +55,7 @@ For a developer preview, type `win` during play. No console or Enter needed. The
 | Sound | Click the speaker or toggle Sound in Settings | Tap the top-right speaker |
 | Graphics | Press Q to cycle, or choose a preset in Settings | Tap the upper-right selector |
 
-The game saves volume and mouse or swipe sensitivity when storage is available. At 100%, aim and volume match the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
+The game saves volume and mouse or swipe sensitivity when storage is available. Sensitivity defaults to 150%. An unscoped 100-pixel movement turns 4.2 degrees at that setting and 1.4 degrees at 50%. Volume at 100% matches the original game. Debug options show FPS, render resolution and camera coordinates for the current page.
 
 **Auto** adjusts to measured frame times. Low, Medium, High and Epic stay fixed. The browser remembers your selection when storage is available. Use Auto again if a manual setting is slow. High and Epic project long shadows from the scenery and walkers. At 1080p and 1× display scale, Epic renders at 2400 × 1350 before display. Its buffer tops out at 8.29 megapixels, enough for native 3840 × 2160. All levels keep the high-detail victim for close-ups and preserve the same aiming and shot simulation.
 

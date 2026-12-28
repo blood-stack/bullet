@@ -50,7 +50,7 @@ export function bindControls(canvas,restart) {
   let typed = ''
   const locked = () => document.pointerLockElement === canvas
   function aim(dx,dy) {
-    const speed = (.08 - .07 * zoom) * Math.PI / 180 * sensitivity.valueAsNumber / 100
+    const speed = (.028 - .0245 * zoom) * Math.PI / 180 * sensitivity.valueAsNumber / 100
     yaw += dx * speed
     pitch -= dy * speed
   }

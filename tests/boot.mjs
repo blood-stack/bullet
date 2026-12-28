@@ -22,6 +22,7 @@ test('silent until input, then one report and one impact per shot',()=>{
 
 test('entry, modules and Wasm fit the compressed budget and resolve from subpaths',()=>{
   const html = readFileSync('web/index.html','utf8')
+  assert.match(html,/id="sensitivity"[^>]*value="150"/)
   assert.match(html,/src="\.\/main.js"/)
   assert.match(html,/href="\.\/bullet.wasm"/)
   assert.doesNotMatch(html,/(src|href)="\//)
