@@ -4,7 +4,8 @@
 1/60-second steps and then replayed in slow motion from inside the round.**
 
 [Play Bullet](https://bloodstack.dev/bullet/) · [Changelog](CHANGELOG.md) ·
-[Manual checks](docs/smoke-tests.md) · [Scene assets](docs/assets.md)
+[Manual checks](docs/smoke-tests.md) · [Scene assets](docs/assets.md) · Part of
+[bloodstack](https://github.com/blood-stack) by [Kevin Mok](https://kevin-mok.com/).
 
 ![A scoped rifle overlooks infected walkers in a scorched valley under a red eclipse](assets/valley.jpg)
 
